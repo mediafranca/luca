@@ -37,6 +37,9 @@ free software under the [EUPL 1.2](LICENSE).
 | Windows | `Luca_x.y.z_x64-setup.exe` or `.msi` |
 | Linux | `.AppImage`, `.deb` or `.rpm` |
 
+From 0.7.8 on, **Luca ▸ Check for Updates…** installs later versions without
+downloading the installer again.
+
 Each release includes `checksums-*.txt` files with the size in bytes and the
 SHA-256 of every installer, and a `.sigstore.json` bundle per installer. The
 bundles are keyless Sigstore signatures made by the release workflow, and

@@ -42,6 +42,9 @@ para las mediciones nativas.
 | Windows | `Luca_x.y.z_x64-setup.exe` o `.msi` |
 | Linux | `.AppImage`, `.deb` o `.rpm` |
 
+Desde la 0.7.8, **Luca ▸ Buscar actualizaciones…** instala las versiones
+siguientes sin volver a descargar el instalador.
+
 Cada release incluye archivos `checksums-*.txt` con el tamaño en bytes y el
 SHA-256 de los instaladores producidos en macOS, Windows y Linux.
 
@@ -449,6 +452,10 @@ Preguntas abiertas en las specs, que esperan una necesidad concreta:
 
 ## Cambios por versión
 
+- **0.7.8:** «Buscar actualizaciones…» en el menú Luca descarga e instala la
+  versión nueva, verificada con la firma del updater, en macOS, Windows y Linux
+  (AppImage, `.deb` y `.rpm`). Reconoce `.mw` como Wikitext. Los textos del
+  editor de tablas pasan al catálogo es/en.
 - **0.7.7:** abre y guarda texto plano (`.txt`) sin imponer marcado, barra de
   formato ni esquema; registra Luca como editor alternativo de esos archivos.
   Los instaladores se publican como borrador con firmas Sigstore keyless,
