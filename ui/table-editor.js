@@ -121,7 +121,7 @@ export function mountMarkdownTableEditor(host, originalTable, options = {}) {
 
     const editor = document.createElement("div");
     editor.className = "table-editor";
-    editor.setAttribute("aria-label", "editor visual de tabla Markdown");
+    editor.setAttribute("aria-label", t("table.editor_label", { format: formatLabel(format) }));
 
     // Barra de herramientas superior
     const tools = document.createElement("div");
@@ -351,7 +351,7 @@ export function mountMarkdownTableEditor(host, originalTable, options = {}) {
     const doneBtn = document.createElement("button");
     doneBtn.type = "button";
     doneBtn.className = "btn-primary";
-    doneBtn.innerHTML = `${icon("check")} Guardar tabla`;
+    doneBtn.innerHTML = `${icon("check")} ${t("table.save")}`;
     doneBtn.addEventListener("click", () => options.onSave?.(table));
 
     foot.append(cancelBtn, doneBtn);
@@ -407,7 +407,7 @@ export function openTableEditorModal({ table, onSave, onCancel, format = "markdo
     });
   }
 
-  modal.querySelector(".table-modal-title span").textContent = `Editor de tabla ${formatLabel(format)}`;
+  modal.querySelector(".table-modal-title span").textContent = t("table.title", { format: formatLabel(format) });
   const body = modal.querySelector(".table-modal-body");
   mountMarkdownTableEditor(body, table, {
     format,

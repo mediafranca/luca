@@ -102,3 +102,44 @@ test("el respaldo español de Rust coincide con el catálogo", () => {
     .filter(({ fallback, esperado }) => fallback !== esperado);
   assert.deepEqual(desviados, []);
 });
+
+// Nombres propios que se muestran igual en todos los idiomas.
+const SIN_TRADUCCION = new Set(["Luca", "MediaFranca"]);
+const tieneTexto = (s) => {
+  const limpio = s.replace(/\$\{[^}]*\}/g, "").replace(/&[a-z]+;/g, "").trim();
+  // Llaves sueltas = CSS (p. ej. el @page que se inyecta al imprimir), no texto.
+  return /\p{L}{2,}/u.test(limpio) && !/[{}]/.test(limpio) && !SIN_TRADUCCION.has(limpio);
+};
+
+test("la interfaz en JS no escribe texto visible sin pasar por el catálogo", () => {
+  const archivos = ["ui/app.js", "ui/toolbar.js", "ui/table-editor.js", "ui/block-edit.js", "ui/editor.src.js"];
+  const lit = String.raw`(["'\x60])((?:\\.|(?!\1).)*)\1`;
+  const patrones = [
+    new RegExp(String.raw`\.(?:textContent|innerText|innerHTML|title|placeholder|ariaLabel)\s*=\s*` + lit, "g"),
+    new RegExp(String.raw`setAttribute\(\s*["'](?:aria-label|title|placeholder|alt)["']\s*,\s*` + lit, "g"),
+    new RegExp(String.raw`\b(?:alert|confirm|prompt)\(\s*` + lit, "g"),
+  ];
+  const sueltos = archivos.flatMap((archivo) => {
+    const fuente = read(archivo);
+    return patrones.flatMap((re) => [...fuente.matchAll(re)])
+      .filter((m) => tieneTexto(m[2]))
+      .map((m) => `${archivo}:${fuente.slice(0, m.index).split("\n").length} ${m[0]}`);
+  });
+  assert.deepEqual(sueltos, [], "texto visible escrito a mano: muévelo a ui/i18n.js");
+});
+
+test("el HTML no tiene texto visible sin marca de traducción", () => {
+  // El contenido de un data-i18n-html (con sus <code> y <strong>) lo pone el catálogo.
+  const html = read("ui/index.html")
+    .replace(/<(style|script)[\s\S]*?<\/\1>|<!--[\s\S]*?-->/g, "")
+    .replace(/(<([a-z0-9]+)[^>]*data-i18n-html="[^"]*"[^>]*>)[\s\S]*?<\/\2>/g, "$1");
+  const sueltos = [];
+  for (const m of html.matchAll(/<([a-z0-9]+)([^>]*)>([^<]*)/g)) {
+    const [, etiqueta, atributos, texto] = m;
+    if (tieneTexto(texto) && !/data-i18n(?:-html)?=/.test(atributos)) sueltos.push(`<${etiqueta}> ${texto.trim()}`);
+    for (const [, nombre, valor] of atributos.matchAll(/\s(title|aria-label|placeholder|alt)="([^"]*)"/g)) {
+      if (tieneTexto(valor) && !atributos.includes(`data-i18n-${nombre}=`)) sueltos.push(`<${etiqueta} ${nombre}="${valor}">`);
+    }
+  }
+  assert.deepEqual(sueltos, [], "texto del HTML sin data-i18n");
+});

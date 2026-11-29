@@ -485,7 +485,7 @@ async function prepareBlock(doc, root, docDir, renderVersion) {
     const editBtn = document.createElement("button");
     editBtn.type = "button";
     editBtn.className = "preview-edit-table";
-    editBtn.innerHTML = `${icon("grid")} Editar tabla`;
+    editBtn.innerHTML = `${icon("grid")} ${t("table.edit_button")}`;
     editBtn.title = t("table.edit");
     editBtn.addEventListener("click", (e) => {
       e.stopPropagation();

@@ -312,6 +312,10 @@ const es = {
 
   // ---- Editor de tablas ----
   "table.edit": "Editar visualmente esta tabla",
+  "table.edit_button": "Editar tabla",
+  "table.title": "Editor de tabla {format}",
+  "table.editor_label": "editor visual de tabla {format}",
+  "table.save": "Guardar tabla",
   "table.close": "Cerrar (Esc)",
   "table.cancel": "Cancelar",
   "table.row_add": "Añadir fila abajo",
@@ -686,6 +690,10 @@ const en = {
 
   // ---- Table editor ----
   "table.edit": "Edit this table visually",
+  "table.edit_button": "Edit table",
+  "table.title": "{format} table editor",
+  "table.editor_label": "visual {format} table editor",
+  "table.save": "Save table",
   "table.close": "Close (Esc)",
   "table.cancel": "Cancel",
   "table.row_add": "Add row below",
