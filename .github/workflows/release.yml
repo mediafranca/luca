@@ -78,6 +78,11 @@ jobs:
           # se prueba aparte con Sigstore y attestations de GitHub; esto no
           # convierte el bundle en una aplicación reconocida por Gatekeeper.
           APPLE_SIGNING_IDENTITY: "-"
+          # Firma del updater (minisign, independiente de la de Apple): firma
+          # los .app.tar.gz / .AppImage / setup.exe y genera latest.json, que
+          # «Buscar actualizaciones…» lee desde releases/latest. El secreto debe
+          # existir: con createUpdaterArtifacts activo, sin clave el build falla.
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
         with:
           tagName: v__VERSION__
           releaseName: "Luca v__VERSION__"

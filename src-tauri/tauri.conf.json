@@ -31,6 +31,7 @@
   "bundle": {
     "active": true,
     "targets": "all",
+    "createUpdaterArtifacts": true,
     "publisher": "MediaFranca · Herbert Spencer González",
     "homepage": "https://github.com/mediafranca/luca",
     "copyright": "© 2026 Herbert Spencer González",
@@ -78,5 +79,11 @@
         "mimeType": "text/plain"
       }
     ]
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDhCQUYwOTc5NENENjRFRTQKUldUa1R0Wk1lUW12aTZ6VDQ4TmdUb3JvdHUxekgyMmlTcG5XZUcrTGF5YjhheGxUQzNmOGxHSlEK",
+      "endpoints": ["https://github.com/mediafranca/luca/releases/latest/download/latest.json"]
+    }
   }
 }

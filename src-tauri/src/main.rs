@@ -755,6 +755,13 @@ mod recent_tests {
     }
 }
 
+// Tras instalar una actualización. El frontend sólo lo llama sin cambios sin
+// guardar y con la sesión ya escrita.
+#[tauri::command]
+fn restart_app(app: tauri::AppHandle) {
+    app.restart();
+}
+
 // Menú nativo. Los ítems propios emiten su id al frontend (evento "menu"); los
 // predefinidos (deshacer/copiar/pegar, salir…) los maneja el sistema.
 // El menú nativo no tiene catálogo propio: el frontend le envía las etiquetas
@@ -784,9 +791,15 @@ fn build_menu(app: &tauri::AppHandle, labels: &MenuLabelMap) -> tauri::Result<()
         Some("CmdOrCtrl+,"),
     )?;
     let about = item("about", &lbl("app.about", "Acerca de Luca"), None)?;
+    let check_updates = item(
+        "check_updates",
+        &lbl("app.check_updates", "Buscar actualizaciones…"),
+        None,
+    )?;
 
     let app_menu = SubmenuBuilder::new(app, "Luca")
         .item(&about)
+        .item(&check_updates)
         .separator()
         .item(&prefs_mermaid)
         .separator()
@@ -992,6 +1005,7 @@ fn main() {
             }
         }))
         .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(tauri_plugin_opener::init())
         .manage(Pending {
             files: Mutex::new(Vec::new()),
@@ -999,6 +1013,7 @@ fn main() {
         })
         .manage(WindowRegistry::default())
         .invoke_handler(tauri::generate_handler![
+            restart_app,
             read_file,
             write_file,
             stat,

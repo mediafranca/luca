@@ -954,6 +954,7 @@ if (TAURI) {
     else if (id === "move_tab_left") { if (a) moveTab(a, -1); }
     else if (id === "move_tab_right") { if (a) moveTab(a, 1); }
     else if (id === "about") openAbout();
+    else if (id === "check_updates") checkUpdates();
     else if (id === "select_next_occurrence") { a?.ed.selectNextOccurrence(); }
     else if (id === "footnote") { if (a) addFootnote(a); }
     else if (id === "command_palette") openCommandPalette();
@@ -2065,6 +2066,31 @@ async function openAbout() {
   } catch {}
   aboutEl.hidden = false;
   document.getElementById("aboutClose")?.focus();
+}
+
+// Actualización desde los releases de GitHub (plugin updater: latest.json firmado).
+// Sólo ofrece reiniciar con una única ventana y sin cambios sin guardar; si no,
+// la versión nueva entra al reabrir Luca. Nunca descarta texto.
+let checkingUpdates = false;
+async function checkUpdates() {
+  if (checkingUpdates || !TAURI?.updater) return;
+  checkingUpdates = true;
+  try {
+    const update = await TAURI.updater.check();
+    if (!update) return alert(t("update.none", { version: await TAURI.app.getVersion() }));
+    if (!(await confirm(t("update.ask", { version: update.version })))) return;
+    await update.downloadAndInstall();
+    const alone = (await TAURI.webviewWindow.getAllWebviewWindows()).length === 1;
+    if (!alone || docs.some((d) => d.dirty) || !(await confirm(t("update.restart", { version: update.version })))) {
+      return alert(t("update.later", { version: update.version }));
+    }
+    saveSessionNow();
+    await TAURI.core.invoke("restart_app");
+  } catch (error) {
+    alert(t("update.error", { error }));
+  } finally {
+    checkingUpdates = false;
+  }
 }
 
 function closeAbout() {

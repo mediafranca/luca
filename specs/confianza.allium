@@ -70,6 +70,25 @@ rule InstalarComando {
         -- instalan el ejecutable en el PATH y el .msi añade su carpeta.
 }
 
+rule BuscarActualizaciones {
+    when: AutorBuscaActualizaciones(autor)
+
+    @guarantee SoloFirmadas
+        -- luca consulta latest.json del último release de GitHub e instala sólo
+        -- paquetes firmados con la clave del updater cuya pública trae el
+        -- binario. Nunca busca ni instala sin que el autor lo pida.
+
+    @guarantee NoDescartaTexto
+        -- Instalar no cierra pestañas. Sólo ofrece reiniciar si hay una única
+        -- ventana y ningún documento con cambios sin guardar; si no, la versión
+        -- nueva entra la próxima vez que se abra luca.
+
+    @guidance
+        -- El updater de Tauri reemplaza el .app (macOS), la instalación NSIS o
+        -- MSI (Windows), el AppImage y los paquetes .deb y .rpm (Linux, estos
+        -- dos pidiendo la contraseña de administrador).
+}
+
 surface Confianza {
     facing autor: luca/Autor
 

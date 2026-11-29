@@ -16,6 +16,7 @@ export const AUTO = "auto";
 const es = {
   // ---- Menú nativo (las claves que Rust espera en set_menu_labels) ----
   "menu.app.about": "Acerca de Luca",
+  "menu.app.check_updates": "Buscar actualizaciones…",
   "menu.app.prefs": "Preferencias…",
   "menu.file": "Archivo",
   "menu.file.new": "Nuevo",
@@ -346,6 +347,11 @@ const es = {
   "dialog.recent_failed": "No se pudo abrir el archivo reciente:\n{path}",
   "dialog.external_change": "El archivo cambió fuera de luca. ¿Sobrescribir?",
   "dialog.unsaved": "\"{name}\" tiene cambios sin guardar. ¿Cerrar igual?",
+  "update.none": "Luca {version} es la versión más reciente.",
+  "update.ask": "Hay una versión nueva de Luca ({version}). ¿Descargarla e instalarla?",
+  "update.restart": "Luca {version} quedó instalada. ¿Reiniciar ahora?",
+  "update.later": "Luca {version} quedó instalada y se usará la próxima vez que abras Luca.",
+  "update.error": "No se pudo buscar o instalar la actualización: {error}",
   "dialog.design.last": "Debe quedar al menos un diseño.",
   "dialog.design.remove": "¿Eliminar el diseño \"{name}\"? No se puede deshacer.",
   "dialog.design.invalid": "El archivo no contiene un diseño de Luca válido.",
@@ -385,6 +391,7 @@ const es = {
 const en = {
   // ---- Native menu ----
   "menu.app.about": "About Luca",
+  "menu.app.check_updates": "Check for Updates…",
   "menu.app.prefs": "Settings…",
   "menu.file": "File",
   "menu.file.new": "New",
@@ -714,6 +721,11 @@ const en = {
   "dialog.recent_failed": "Could not open the recent file:\n{path}",
   "dialog.external_change": "The file changed outside luca. Overwrite?",
   "dialog.unsaved": "\"{name}\" has unsaved changes. Close anyway?",
+  "update.none": "Luca {version} is the latest version.",
+  "update.ask": "A new version of Luca is available ({version}). Download and install it?",
+  "update.restart": "Luca {version} has been installed. Restart now?",
+  "update.later": "Luca {version} has been installed and will be used the next time you open Luca.",
+  "update.error": "Couldn't check for or install the update: {error}",
   "dialog.design.last": "At least one design must remain.",
   "dialog.design.remove": "Delete the design \"{name}\"? This cannot be undone.",
   "dialog.design.invalid": "The file does not contain a valid Luca design.",
