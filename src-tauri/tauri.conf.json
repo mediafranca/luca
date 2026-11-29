@@ -63,7 +63,7 @@
         "mimeType": "text/markdown"
       },
       {
-        "ext": ["wiki", "wikitext"],
+        "ext": ["wiki", "wikitext", "mw"],
         "name": "Wikitext Document",
         "description": "Documento Wikitext",
         "role": "Editor",

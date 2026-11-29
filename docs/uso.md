@@ -88,7 +88,7 @@ partir de la posición del cursor y los bloques correspondientes.
 
 La barra de estado permite elegir **Automático por extensión**, **Markdown** o
 **Wikitext** para cada pestaña. Automático interpreta `.md` y `.markdown` como
-Markdown, y `.wiki` y `.wikitext` como Wikitext. En archivos sin extensión
+Markdown, y `.wiki`, `.wikitext` y `.mw` como Wikitext (MediaWiki). En archivos sin extensión
 conocida usa el formato inicial de los documentos nuevos.
 
 Una selección explícita se recuerda por ruta en el estado local de Luca. Si no

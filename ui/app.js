@@ -801,7 +801,7 @@ async function openPath(path) {
 }
 
 async function openFile() {
-  const path = await TAURI.dialog.open({ filters: [{ name: t("dialog.filter.markup"), extensions: ["md", "markdown", "wiki", "wikitext", "txt"] }] });
+  const path = await TAURI.dialog.open({ filters: [{ name: t("dialog.filter.markup"), extensions: ["md", "markdown", "wiki", "wikitext", "mw", "txt"] }] });
   if (typeof path === "string") await openPath(path);
 }
 
@@ -811,7 +811,7 @@ async function saveDoc(doc, forceDialog = false) {
   const isNew = forceDialog || !path;
   if (isNew) {
     const ext = { wikitext: "wiki", text: "txt" }[doc.format] ?? "md";
-    path = await TAURI.dialog.save({ defaultPath: doc.path ?? `${t("dialog.untitled_file")}.${ext}`, filters: [{ name: t("dialog.filter.markup"), extensions: ["md", "markdown", "wiki", "wikitext", "txt"] }] });
+    path = await TAURI.dialog.save({ defaultPath: doc.path ?? `${t("dialog.untitled_file")}.${ext}`, filters: [{ name: t("dialog.filter.markup"), extensions: ["md", "markdown", "wiki", "wikitext", "mw", "txt"] }] });
     if (!path) return;
   } else {
     // ¿cambió fuera de luca (p.ej. Vera) desde que lo leímos? No pisar en silencio.

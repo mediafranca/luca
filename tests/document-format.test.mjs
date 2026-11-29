@@ -6,6 +6,8 @@ test("infiere Markdown y Wikitext por extensión sin distinguir mayúsculas", ()
   assert.equal(inferredFormat("/tmp/a.MD"), "markdown");
   assert.equal(inferredFormat("C:\\textos\\a.WIKITEXT"), "wikitext");
   assert.equal(inferredFormat("a.wiki"), "wikitext");
+  assert.equal(inferredFormat("notas.MW"), "wikitext");
+  assert.equal(extensionMismatch("a.mw", "wikitext"), false);
   assert.equal(inferredFormat("/tmp/notas.TXT"), "text");
   assert.equal(interpretedFormat("a.md", "text"), "text");
 });

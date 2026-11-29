@@ -10,7 +10,7 @@ Editor Markdown y Wikitext de escritorio
 </div>
 
 Luca es un editor de texto Markdown y Wikitext para macOS, Windows y Linux.
-Guarda archivos `.md`, `.markdown`, `.wiki` y `.wikitext` sin añadirles nada:
+Guarda archivos `.md`, `.markdown`, `.wiki`, `.wikitext`, `.mw` y `.txt` sin añadirles nada:
 ni identificadores, ni metadatos, ni normalizaciones. El texto que escribes es
 el que queda en disco, byte a byte, con su fin de línea original.
 
