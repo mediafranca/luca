@@ -76,7 +76,9 @@ surface Editor {
     @guarantee FormatoPorDocumento
         -- Pestañas Markdown y Wikitext pueden coexistir. Automático infiere
         -- .md/.markdown como Markdown, .wiki/.wikitext/.mw como Wikitext y .txt
-        -- como texto plano, cuya vista previa es el texto tal cual; una
+        -- como texto plano, cuya vista previa es el texto tal cual; otra
+        -- extensión, o ninguna, se lee como Markdown, y un documento nuevo
+        -- toma el formato inicial de las preferencias; una
         -- selección explícita se conserva aunque la extensión discrepe y la
         -- interfaz avisa sin impedir guardar.
 
@@ -94,8 +96,10 @@ surface Editor {
         -- la interfaz, sin duplicados y con la más reciente primero.
 
     @guarantee CierreConCambios
-        -- Cerrar la ventana con documentos sucios solicita confirmación y deja
-        -- una instantánea local de recuperación antes de salir.
+        -- Cerrar cualquier ventana con documentos sucios solicita confirmación
+        -- por cada uno (CerrarLaUltimaCierraLaVentana). La ventana principal
+        -- deja además una instantánea local de recuperación antes de salir;
+        -- una ventana secundaria no deja sesión, porque nada la restauraría.
 
     @guarantee FuncionesEncontrables
         -- La ayuda enumera acciones y atajos. La paleta busca comandos por
@@ -118,8 +122,9 @@ surface Editor {
     @guarantee ModosDeVista
         -- El documento activo se lee en uno de tres modos —código, dividido y
         -- renderizado— más un modo zen que oculta las barras. El modo y el zen
-        -- son del visor, no del documento: se recuerdan por ventana y no viajan
-        -- en el archivo. En el modo dividido la proporción entre los paneles se
+        -- son del visor, no del documento: cada ventana abierta lleva el suyo,
+        -- el último elegido se recuerda en el dispositivo para la próxima
+        -- ventana y nada de eso viaja en el archivo. En el modo dividido la proporción entre los paneles se
         -- ajusta arrastrando su divisor y también se recuerda.
 
     @guarantee NavegacionYEstado

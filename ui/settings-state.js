@@ -51,6 +51,7 @@ export function diagnosticReport({ version, platform, documents, activeFormat, w
       dirty: open.filter((doc) => doc?.dirty).length,
       markdown: open.filter((doc) => doc?.format === "markdown").length,
       wikitext: open.filter((doc) => doc?.format === "wikitext").length,
+      text: open.filter((doc) => doc?.format === "text").length,
       activeFormat: activeFormat || null,
     },
     capabilities: {

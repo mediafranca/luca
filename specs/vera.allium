@@ -34,7 +34,8 @@ surface LanzamientoVera {
 
     @guarantee VinculoPorTipoDeArchivo
         -- v1: Vera lanza luca por la asociación de tipo del sistema operativo
-        -- (luca se declara editor de .md / text/markdown) con una ruta local.
+        -- (luca se declara editor de .md/.markdown, .wiki/.wikitext/.mw y,
+        -- como alternativa, de .txt) con una ruta local.
         -- Nada de esquemas vera:// ni deep-link todavía.
 
     @guarantee AbrirSeComportaIgual
@@ -47,8 +48,11 @@ surface LanzamientoVera {
         -- o la línea de comandos entrega todos sus archivos a esa instancia,
         -- restaura y enfoca su ventana. Cada archivo se abre o activa como una
         -- pestaña; no se crea una sucesión accidental de ventanas. Si la
-        -- apertura es la que arranca luca, se abre el archivo pedido y queda
-        -- activo; nunca se pierde en favor de la sesión anterior.
+        -- apertura es la que arranca luca, la sesión anterior se restaura
+        -- igual y después se abre el archivo pedido, que queda activo: ni el
+        -- archivo se pierde en favor de la sesión ni los borradores de la
+        -- sesión en favor del archivo. Las aperturas las recibe la ventana
+        -- principal.
 
     @guarantee BorradorDurable
         -- El .md es un borrador temporal-durable que Vera crea y administra.

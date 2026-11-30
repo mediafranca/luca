@@ -87,38 +87,54 @@ jobs:
           tagName: v__VERSION__
           releaseName: "Luca v__VERSION__"
           releaseBody: |
-            Instaladores de Luca v__VERSION__. Baja hasta **Assets** y elige el archivo de tu sistema:
+            Luca v__VERSION__ installers. Scroll down to **Assets** and pick the file for your system:
 
-            - **macOS** (Apple Silicon e Intel, el mismo archivo): `Luca_…_universal.dmg`
-            - **Windows**: `Luca_…_x64-setup.exe`
-            - **Linux**: `.AppImage` (cualquier distribución), `.deb` o `.rpm`
+            - **macOS** (Apple Silicon and Intel, same file): `Luca_…_universal.dmg`
+            - **Windows**: `Luca_…_x64-setup.exe` or `.msi`
+            - **Linux**: `.AppImage` (any distribution), `.deb` or `.rpm`
 
-            **macOS:** Luca todavía no está notarizada por Apple. Si al abrirla **rebota en el Dock y no abre nunca**, o si macOS dice que «está dañada», no lo está: es la cuarentena de Gatekeeper. Abre Terminal, pega esto y pulsa Intro:
+            Already on 0.7.8 or later? **Luca ▸ Check for Updates…** installs this version for you.
+
+            ### Help us test Luca
+
+            Tried Luca? We'd love to hear how it went — including when everything works!
+            [Report a bug or share your test results](https://github.com/mediafranca/luca/issues).
+            Add to an existing issue when it matches, or open a new one.
+
+            Please include your Luca version, operating system version and installer type (`.dmg`, `.msi`, `.exe`, `.AppImage`, `.deb` or `.rpm`).
+            For a problem, tell us the steps, what you expected and what happened. Screenshots or a small sample file help; remove personal information first.
+            For a successful test, tell us what you tried: installing and opening, writing and saving, previews, moving tabs between windows, recovering drafts or updating.
+
+            Every report helps us make Luca more reliable. Thank you!
+
+            **macOS:** Luca carries an ad-hoc signature. If it **bounces in the Dock and never opens**, or macOS says it "is damaged", it is not: that is Gatekeeper's quarantine. Open Terminal, paste this and press Return:
 
             ```
             xattr -cr /Applications/Luca.app
             ```
 
-            Después abre normal. «Abrir de todos modos» en Ajustes del Sistema **no basta**: autoriza la apertura pero no quita el atributo de cuarentena.
+            Then it opens normally. "Open Anyway" in System Settings is **not enough**: it allows the launch but does not remove the quarantine attribute.
 
-            **Verificar procedencia:** cada instalador incluye un archivo del mismo nombre terminado en
-            `.sigstore.json`, firmado por este workflow mediante una identidad efímera. Con `cosign`:
+            **Verify provenance:** every installer comes with a file of the same name ending in
+            `.sigstore.json`, signed by this workflow with an ephemeral identity. With `cosign`:
 
             ```sh
-            cosign verify-blob ARCHIVO \
-              --bundle ARCHIVO.sigstore.json \
+            cosign verify-blob FILE \
+              --bundle FILE.sigstore.json \
               --certificate-identity "https://github.com/${{ github.workflow_ref }}" \
               --certificate-oidc-issuer "https://token.actions.githubusercontent.com"
             ```
 
-            También puede comprobarse la attestation guardada por GitHub:
+            The attestation stored by GitHub can also be checked:
 
             ```sh
-            gh attestation verify ARCHIVO --repo mediafranca/luca \
+            gh attestation verify FILE --repo mediafranca/luca \
               --signer-workflow mediafranca/luca/.github/workflows/release.yml
             ```
 
-            **Comando `luca` en la terminal:** los paquetes `.deb`, `.rpm` y el `.msi` ya lo dejan instalado. Con el `.dmg`, el AppImage o el `-setup.exe`, actívalo en Preferencias ▸ Generales ▸ Línea de comandos. Más detalles en el README.
+            **`luca` command in the terminal:** the `.deb`, `.rpm` and `.msi` packages install it. With the `.dmg` or AppImage, enable it in Preferences ▸ General ▸ Command line. With the Windows `-setup.exe`, add the installation folder to your user PATH. More in the README.
+
+            Spanish documentation, the living and most current one: https://vera.mediafranca.net/luca/
           releaseDraft: true
           prerelease: false
           args: ${{ matrix.args }}

@@ -1,54 +1,56 @@
-# Dependencias y licencias
+# Dependencies and licences
 
-Luca se distribuye bajo EUPL 1.2. Además incorpora dependencias de terceros con
-sus propias licencias. Los avisos completos incluidos por cada paquete se
-conservan en las distribuciones generadas desde `node_modules` y Cargo.
+Luca is distributed under the EUPL 1.2. It also incorporates third-party
+dependencies with their own licences. The full notices shipped with each
+package are kept in the distributions built from `node_modules` and Cargo.
 
-## Resaltado Wikitext
+## Wikitext highlighting
 
-`@bhsd/codemirror-wikitext` adapta el modo de Wikitext de la extensión
-CodeMirror de MediaWiki para uso independiente con CodeMirror 6. Ambos se
-publican bajo **GPL-2.0-or-later**. Su código fuente y licencia se encuentran en:
+`@bhsd/codemirror-wikitext` adapts the Wikitext mode of MediaWiki's CodeMirror
+extension for standalone use with CodeMirror 6. Both are published under
+**GPL-2.0-or-later**. Their source code and licence are at:
 
 - <https://github.com/bhsd-harry/codemirror-mediawiki/tree/wikitext>
 - <https://github.com/wikimedia/mediawiki-extensions-CodeMirror>
 
-Luca usa sólo la gramática local de resaltado; no activa las extensiones que
-dependen de CDN, lint remoto o navegación web.
+Luca only uses the local highlighting grammar; it does not enable the
+extensions that rely on a CDN, remote linting or web navigation.
 
-La evaluación de `0.12.1` mediante `npm audit --omit=dev` (21-10-2026) registra
-avisos transitivos de severidad alta en `braces` dentro de las herramientas de
-lint incluidas por el paquete. Esas herramientas no entran en `ui/`; la
-construcción importa únicamente `mediawikiLanguage`. No hay corrección publicada
-sin sustituir la dependencia, por lo que el aviso se revisará en cada versión.
+The `npm audit --omit=dev` review of `0.12.1` (21 October 2026) reports
+high-severity transitive advisories in `braces`, inside the lint tooling that
+ships with the package. That tooling does not reach `ui/`; the build only
+imports `mediawikiLanguage`. No fix is published short of replacing the
+dependency, so the advisory is reviewed on every release.
 
-## Mermaid y KaTeX
+## Mermaid and KaTeX
 
-La misma auditoría registra un aviso bajo de contaminación de prototipo en
-KaTeX, dependencia transitiva del adaptador ELK. La corrección sugerida por npm
-degrada `@mermaid-js/layout-elk` a una versión incompatible y no se aplica
-automáticamente. Luca configura Mermaid con contenido saneado, sin HTML activo,
-y conserva el aviso hasta que la cadena compatible publique una actualización.
+The same audit reports a low-severity prototype-pollution advisory in KaTeX, a
+transitive dependency of the ELK adapter. npm's suggested fix downgrades
+`@mermaid-js/layout-elk` to an incompatible version and is not applied
+automatically. Luca configures Mermaid in strict mode with sanitised content
+and no active HTML, and keeps the advisory open until the compatible chain
+publishes an update.
 
-## Dependencias Rust y del sistema
+## Rust and system dependencies
 
-La auditoría de `Cargo.lock` con `cargo-audit 0.22.2` (21-10-2026) no encuentra
-vulnerabilidades conocidas. Registra seis advertencias transitivas:
+The `cargo-audit 0.22.2` review of `Cargo.lock` (21 October 2026) finds no
+known vulnerabilities. It records six transitive warnings:
 
-- `proc-macro-error` está sin mantenimiento y llega mediante la familia GTK 3;
-- `zbus_names`, `zvariant` y `zvariant_derive` están sin mantenimiento y llegan
-  mediante `zbus`, usado por los plugins opener y single-instance;
-- `glib 0.18.5`, parte de GTK/WebKit en Linux, tiene el aviso de solidez
+- `proc-macro-error` is unmaintained and arrives through the GTK 3 family;
+- `zbus_names`, `zvariant` and `zvariant_derive` are unmaintained and arrive
+  through `zbus`, used by the opener and single-instance plugins;
+- `glib 0.18.5`, part of GTK/WebKit on Linux, carries the soundness advisory
   RUSTSEC-2024-0429;
-- `tokio 1.54.0`, usado por Tauri y reqwest, fue retirado del índice (*yanked*).
+- `tokio 1.54.0`, used by Tauri and reqwest, was yanked from the index.
 
-No son dependencias directas reemplazables sin cambiar Tauri o sus plugins. La
-matriz de CI compila contra el lockfile y esta auditoría debe repetirse en cada
-release. Las dependencias directas de Rust usan licencias permisivas compatibles
-(MIT, Apache-2.0 o ambas); `objc2`, usado sólo para impresión en macOS, es MIT.
+None of them are direct dependencies that can be replaced without changing
+Tauri or its plugins. The CI matrix builds against the lockfile, and this
+audit should be repeated on every release. Luca's direct Rust dependencies use
+compatible permissive licences (MIT, Apache-2.0 or both); `objc2`, used only
+for printing on macOS, is MIT.
 
-La revisión de uso confirma que Tauri aporta el runtime y el protocolo local,
-los tres plugins cubren diálogos, enlaces externos e instancia única, reqwest
-realiza exclusivamente la preview MediaWiki HTTPS y serde/serde_json modelan
-sus respuestas y el diagnóstico. La línea base de tamaños está en
-[`docs/rendimiento.md`](docs/rendimiento.md).
+Tauri provides the runtime and the local protocol. Its plugins cover dialogs,
+external links, the single instance and signed updates. reqwest is used only
+for the HTTPS MediaWiki preview, and serde/serde_json model its responses and
+the diagnostics report. The size baseline is in
+[`docs/performance.md`](docs/performance.md).

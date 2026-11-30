@@ -10,10 +10,6 @@ node_modules/
 *.swo
 *~
 
-# Notas y guía privadas; salidas de empaquetado
+# Notas y guía privadas
 /AGENTS.md
 /docs/notas.md
-/flatpak/build-dir/
-/flatpak/flatpak-repo/
-/flatpak/.flatpak-builder/
-/flatpak/*.flatpak

@@ -543,10 +543,11 @@ fn close_emptied_window(app: tauri::AppHandle, window: tauri::WebviewWindow) -> 
         app.exit(0);
         return Ok(());
     }
+    // destroy y no close: close volvería a pasar por CloseRequested.
     if window.label() == "main" {
         window.hide()
     } else {
-        window.close()
+        window.destroy()
     }
     .map_err(|e| e.to_string())
 }
@@ -1059,13 +1060,12 @@ fn main() {
         // Con «main» oculta, cerrar a mano la última ventana visible no debe
         // dejar la app viva e invisible fuera de macOS.
         .on_window_event(|window, event| {
-            // En macOS el botón rojo de «main» no la destruye: cierra sus
-            // pestañas (con confirmación) y la oculta; la app sigue con menú.
+            // El botón de cierre no destruye la ventana: el frontend cierra sus
+            // pestañas, confirmando las que tienen cambios, y la vacía decide
+            // (close_emptied_window) si se oculta, se destruye o termina la app.
             if let tauri::WindowEvent::CloseRequested { api, .. } = event {
-                if cfg!(target_os = "macos") && window.label() == "main" {
-                    api.prevent_close();
-                    let _ = window.emit("menu", "close_window");
-                }
+                api.prevent_close();
+                let _ = window.emit_to(window.label(), "menu", "close_window");
                 return;
             }
             if !cfg!(target_os = "macos")
@@ -1082,7 +1082,7 @@ fn main() {
                 .find(|window| window.is_focused().unwrap_or(false))
                 .or_else(|| app.get_webview_window("main"));
             if let Some(w) = focused {
-                let _ = w.emit("menu", event.id().0.clone());
+                let _ = w.emit_to(w.label(), "menu", event.id().0.clone());
             }
         })
         .build(tauri::generate_context!())

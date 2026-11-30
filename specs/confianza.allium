@@ -66,8 +66,10 @@ rule InstalarComando {
 
     @guidance
         -- Hace falta sólo donde el instalador no deja el comando: el .dmg de
-        -- macOS, el AppImage y el instalador NSIS. Los paquetes .deb y .rpm
-        -- instalan el ejecutable en el PATH y el .msi añade su carpeta.
+        -- macOS y el AppImage. Los paquetes .deb y .rpm instalan el ejecutable
+        -- en el PATH y el .msi añade su carpeta. El instalador NSIS tampoco lo
+        -- deja, pero en Windows luca no ofrece carpetas: el autor añade la de
+        -- instalación a su PATH a mano.
 }
 
 rule BuscarActualizaciones {
@@ -97,4 +99,5 @@ surface Confianza {
         AutorExportaDiagnostico(autor)
         AutorEditaDiseno(autor)
         AutorInstalaComando(autor, carpeta)
+        AutorBuscaActualizaciones(autor)
 }

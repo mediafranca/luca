@@ -11,12 +11,18 @@ const capability = JSON.parse(readFileSync(join(tauriRoot, "capabilities", "defa
 const packageJson = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
 const packageLock = JSON.parse(readFileSync(join(root, "package-lock.json"), "utf8"));
 const cargoToml = readFileSync(join(tauriRoot, "Cargo.toml"), "utf8");
+const cargoLock = readFileSync(join(tauriRoot, "Cargo.lock"), "utf8");
 const bundle = config.bundle;
 
+assert.match(packageJson.version, /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-((?:0|[1-9]\d*|\d*[a-zA-Z-][0-9a-zA-Z-]*)(?:\.(?:0|[1-9]\d*|\d*[a-zA-Z-][0-9a-zA-Z-]*))*))?(?:\+([0-9a-zA-Z-]+(?:\.[0-9a-zA-Z-]+)*))?$/, "la versión debe cumplir SemVer 2.0.0");
 assert.equal(config.version, packageJson.version, "package.json y Tauri deben compartir versión");
 assert.equal(packageLock.version, packageJson.version, "package-lock.json debe compartir versión");
 assert.equal(packageLock.packages[""].version, packageJson.version, "la raíz del lockfile debe compartir versión");
 assert.equal(cargoToml.match(/^version = "([^"]+)"/m)?.[1], packageJson.version, "Cargo debe compartir versión");
+assert.equal(cargoLock.match(/\[\[package\]\]\nname = "luca"\nversion = "([^"]+)"/)?.[1], packageJson.version, "Cargo.lock debe compartir versión");
+if (process.env.GITHUB_REF_TYPE === "tag") {
+  assert.equal(process.env.GITHUB_REF_NAME, `v${packageJson.version}`, "el tag debe coincidir con la versión empaquetada");
+}
 
 assert.equal(bundle.category, "Productivity");
 assert.match(bundle.shortDescription, /Markdown/i);

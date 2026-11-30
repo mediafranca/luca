@@ -1,88 +1,114 @@
-# Contribuir a Luca
+# Contributing to Luca
 
-Gracias por tu interés en Luca, el editor Markdown y Wikitext del ecosistema
-MediaFranca y editor externo de [Vera](https://github.com/mediafranca/vera).
-Las contribuciones —código, documentación, reporte de errores o ideas— son
-bienvenidas.
+Thanks for your interest in Luca, the Markdown and Wikitext editor of the
+MediaFranca ecosystem and external editor for
+[Vera](https://github.com/mediafranca/vera). Contributions of code,
+documentation, bug reports or ideas are welcome.
 
-## Entorno de desarrollo
+Repository documentation is kept in English. The living Spanish documentation
+is at [vera.mediafranca.net/luca](https://vera.mediafranca.net/luca/).
 
-Necesitas [Rust](https://rustup.rs) (con la CLI de Tauri 2) y [Node.js](https://nodejs.org).
+## Development environment
+
+You need [Rust](https://rustup.rs) (with the Tauri 2 CLI) and
+[Node.js](https://nodejs.org).
 
 ```bash
 git clone https://github.com/mediafranca/luca
 cd luca
-npm install          # dependencias del frontend (mermaid, codemirror, esbuild…)
-cargo tauri dev      # levanta la app; 'npm run vendor' corre solo (beforeDevCommand)
+npm install          # frontend dependencies (mermaid, codemirror, esbuild…)
+cargo tauri dev      # runs the app; 'npm run vendor' runs first (beforeDevCommand)
 ```
 
-Para empaquetar la app nativa del sistema actual:
+To package the native app for the current system:
 
 ```bash
 cargo tauri build
 ```
 
-## Estructura
+## Layout
 
-- `ui/` — frontend (HTML/CSS/JS). El editor es CodeMirror; la fuente del bundle
-  está en `ui/editor.src.js` y se empaqueta con esbuild a `ui/vendor/`.
-- `src-tauri/` — cáscara nativa (Rust + Tauri).
-- `specs/` — especificación [Allium](https://github.com/mediafranca) del comportamiento.
-- `scripts/vendor.mjs` — copia los motores locales de preview y empaqueta
-  CodeMirror con los modos Markdown y Wikitext.
+- `ui/`: frontend (HTML/CSS/JS). The editor is CodeMirror; its bundle source is
+  `ui/editor.src.js`, bundled by esbuild into `ui/vendor/`.
+- `src-tauri/`: native shell (Rust + Tauri).
+- `specs/`: [Allium](https://github.com/mediafranca) specification of the
+  behaviour.
+- `scripts/vendor.mjs`: copies the local preview engines and bundles
+  CodeMirror with the Markdown and Wikitext modes.
 
-`ui/vendor/` y `node_modules/` no se versionan: se regeneran con `npm run vendor`.
+`ui/vendor/` and `node_modules/` are not versioned: `npm run vendor`
+regenerates them. The [README](README.md#source-map) has a full source map.
 
-## Especificación primero
+## Spec first
 
-El comportamiento de Luca vive en `specs/*.allium`. Si tu cambio altera lo que
-Luca hace (no sólo cómo lo hace), **actualiza la spec** y valida:
+Luca's behaviour lives in `specs/*.allium`. If your change alters what Luca
+does (not only how), **update the spec** and validate it:
 
 ```bash
 allium check specs/
 ```
 
-Respeta el contrato con Vera que la spec recoge: Luca guarda Markdown y Wikitext
-tal cual (sin inyectar metadatos), preserva la sintaxis que no entiende, nunca
-borra el archivo y una apertura nueva no cierra las ya abiertas.
+Respect the contract with Vera that the spec records: Luca saves Markdown and
+Wikitext as they are (no injected metadata), preserves syntax it does not
+understand, never deletes the file, and a new opening never closes the ones
+already open.
 
-## Verificación
+## Verification
 
-Antes de proponer el cambio, ejecuta lo que corresponda a su alcance:
+Before proposing a change, run what matches its scope:
 
 ```bash
 npm test
-npm run vendor             # reconstruye siempre ui/vendor/ desde las fuentes actuales
+npm run vendor             # always rebuilds ui/vendor/ from current sources
 cargo fmt --check --manifest-path src-tauri/Cargo.toml
 cargo check --manifest-path src-tauri/Cargo.toml
+cargo test --manifest-path src-tauri/Cargo.toml
 allium check specs/
 ```
 
-Las pruebas nativas requieren las dependencias de Tauri/WebKit del sistema. Los
-cambios de interfaz o integración también deben comprobarse manualmente en
-Tauri: una revisión en navegador no cubre diálogos, menús, archivos ni
-asociaciones del sistema.
+Native tests need the system's Tauri/WebKit dependencies. Interface and
+integration changes must also be checked by hand in Tauri: a browser review
+does not cover dialogs, menus, files or system associations.
 
-## Estilo
+## Style
 
-- Cambios pequeños y enfocados; prefiere la solución más simple que funcione.
-- Sin dependencias nuevas para lo que resuelven unas pocas líneas.
-- Deja el `.md` del usuario intacto: ninguna normalización silenciosa al guardar.
+- Small, focused changes; prefer the simplest solution that works.
+- No new dependencies for what a few lines can do.
+- Leave the user's file untouched: no silent normalisation on save.
+- Every interface string goes through `ui/i18n.js`, in Spanish (the source
+  catalogue) and English.
 
 ## Pull requests
 
-1. Crea una rama desde `main`.
-2. Describe el *qué* y el *porqué*; enlaza el issue si lo hay.
-3. Ejecuta las comprobaciones anteriores y describe cualquier validación manual
-   o de plataforma que haya quedado pendiente.
+1. Branch from `main`.
+2. Describe the *what* and the *why*; link the issue if there is one.
+3. Run the checks above and describe any manual or platform validation still
+   pending.
 
-## Licencia de las contribuciones
+## Licence of contributions
 
-Al contribuir aceptas que tu aporte se publique bajo la **EUPL 1.2**, la misma
-licencia del proyecto (ver [LICENSE](LICENSE)).
+By contributing you agree that your work is published under the **EUPL 1.2**,
+the project's licence (see [LICENSE](LICENSE)).
 
-## Distribución
+## Distribution
 
-Consulta [Homebrew, Flatpak local y Flathub](docs/distribucion.md) para preparar,
-verificar y actualizar los paquetes. Son canales separados y todavía requieren
-pruebas de instalación en sus plataformas antes de anunciarlos.
+See [docs/distribution.md](docs/distribution.md) for releases, the updater
+signature and the Homebrew cask.
+
+## Versioning
+
+Luca follows [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html).
+Its public compatibility contract covers the documented CLI, file associations,
+document formats and preservation guarantees, and exported design JSON. Internal
+Tauri commands and UI implementation details are private.
+
+Before 1.0.0, the interface is provisional: use a minor release for new features
+or incompatible changes, and a patch for compatible fixes. From 1.0.0, use a
+major release for incompatible changes, a minor for compatible additions or
+deprecations, and a patch for compatible fixes. A minor or major bump resets
+the lower numbers to zero. Documentation alone does not require an app release.
+
+Published versions and tags are immutable. Ship corrections under a new version;
+never replace an existing release's binaries. Use `-alpha.N`, `-beta.N` or
+`-rc.N` for prereleases and mark them as prereleases on GitHub. Before tagging,
+update the version files and changelog listed in the distribution guide.

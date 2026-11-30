@@ -837,7 +837,7 @@ async function saveDoc(doc, forceDialog = false) {
     TAURI.core.invoke("release_document", { path: previousPath, windowLabel }).catch(() => {});
   }
   if (doc.formatSelection === "auto") {
-    doc.format = interpretedFormat(path, "auto", newDocumentFormat());
+    doc.format = interpretedFormat(path, "auto");
     doc.ed.setFormat(doc.format);
   }
   rememberFormatSelection(doc);
@@ -877,7 +877,9 @@ async function moveTabToWindow(doc, target = null) {
 
 function closeEmptiedWindow() {
   if (!TAURI) return;
-  saveSessionNow();
+  // Sólo «main» restaura su sesión: la de una ventana secundaria no se volvería a leer.
+  if (windowLabel === "main") saveSessionNow();
+  else { restoringSession = true; try { localStorage.removeItem(sessionStorageKey); } catch {} }
   TAURI.core.invoke("close_emptied_window").catch(() => {});
 }
 
@@ -926,9 +928,12 @@ addEventListener(
 );
 
 if (TAURI) {
-  TAURI.event.listen("open-file", (e) => openPath(e.payload)); // apertura en caliente: añade pestaña
-  TAURI.event.listen("launch-request", () => drainLaunchRequest());
-  TAURI.event.listen("menu", async (e) => {
+  // event.listen escucha cualquier destino: cada ventana recibiría el menú y
+  // los avisos de las demás. Se escucha sólo lo dirigido a esta ventana.
+  const thisWindow = TAURI.webviewWindow.getCurrentWebviewWindow();
+  // Las aperturas del sistema las recoge «main», la ventana que Rust enfoca.
+  if (windowLabel === "main") thisWindow.listen("launch-request", () => drainLaunchRequest());
+  thisWindow.listen("menu", async (e) => {
     const id = e.payload, a = active;
     // Con «main» oculta, el menú le llega igual: la muestra antes de actuar.
     // Su pestaña vacía ya sirve de documento nuevo.
@@ -963,8 +968,8 @@ if (TAURI) {
     else if (id === "detach_tab") moveTabToWindow(a).catch((error) => alert(error));
     else if (id === "gather_windows") TAURI.core.invoke("gather_windows", { target: windowLabel });
   });
-  TAURI.event.listen("tab-transfer-available", receiveTransferredTabs);
-  TAURI.event.listen("gather-tabs", (event) => {
+  thisWindow.listen("tab-transfer-available", receiveTransferredTabs);
+  thisWindow.listen("gather-tabs", (event) => {
     const target = event.payload;
     Promise.all([...docs].map((doc) => moveTabToWindow(doc, target))).catch((error) => alert(error));
   });
@@ -1260,7 +1265,7 @@ function openCommandPalette() {
   commandQuery.focus();
 }
 
-// Los atajos documentados en docs/uso.md, agrupados como el menú nativo, cuyas
+// Los atajos documentados en docs/usage.md, agrupados como el menú nativo, cuyas
 // teclas reproducen (main.rs). Alimenta el diálogo F1 y Preferencias ▸ Ayuda.
 const SHORTCUT_GROUPS = [
   ["menu.file", [["cmd.new", "Mod+N"], ["cmd.open", "Mod+O"], ["cmd.save", "Mod+S"],
@@ -2501,7 +2506,10 @@ addEventListener("beforeunload", (event) => {
 
 renderRecentFiles();
 if (windowLabel === "main") {
-  if (!(await drainLaunchRequest()) && !(await restorePreviousSession())) {
+  // Primero la sesión, después lo pedido: el archivo de la apertura queda activo
+  // y los borradores anteriores no se pierden al guardar la sesión nueva.
+  const restored = await restorePreviousSession();
+  if (!(await drainLaunchRequest()) && !restored) {
     if (restoreSessionOn()) makeDoc(SAMPLE, null); else newDoc();
   }
 } else {

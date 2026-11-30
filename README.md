@@ -4,231 +4,244 @@
 
 # Luca
 
-Editor Markdown y Wikitext de escritorio
+Desktop Markdown and Wikitext editor
 
-**Español** · [English](README.en.md)
 </div>
 
-Luca es un editor de texto Markdown y Wikitext para macOS, Windows y Linux.
-Guarda archivos `.md`, `.markdown`, `.wiki`, `.wikitext`, `.mw` y `.txt` sin añadirles nada:
-ni identificadores, ni metadatos, ni normalizaciones. El texto que escribes es
-el que queda en disco, byte a byte, con su fin de línea original.
+> **Documentación en español:** la documentación viva de Luca, más actual que
+> la de este repositorio, está en
+> **[vera.mediafranca.net/luca](https://vera.mediafranca.net/luca/)**.
 
-Está pensado para elaborar textos largos —capítulos, informes, páginas de
-wiki, notas de investigación— que luego se publican en otro lugar. Por eso la
-vista previa es una **proyección** del texto y nunca su sustituto: los
-diagramas Mermaid se dibujan, pero el archivo conserva su código; las notas al
-pie se numeran en pantalla, pero sus etiquetas no se tocan.
+Luca is a Markdown and Wikitext editor for macOS, Windows and Linux. It saves
+`.md`, `.markdown`, `.wiki`, `.wikitext`, `.mw` and `.txt` files without adding
+anything to them: no identifiers, no metadata, no normalisation. The text you
+write is the text stored on disk, byte for byte, with its original line
+endings.
 
-Consulta la **[Guía de uso](docs/uso.md)** para conocer los modos de edición,
-atajos, tablas, diagramas, preferencias y apertura desde el sistema o la línea
-de comandos.
+It is made for writing long texts (chapters, reports, wiki pages, research
+notes) that are later published elsewhere. That is why the preview is a
+**projection** of the text and never a replacement for it: Mermaid diagrams are
+drawn, but the file keeps their code; footnotes are numbered on screen, but
+their labels are left untouched.
 
-La **[política de privacidad y conectividad](docs/privacidad.md)** explica qué
-datos permanecen locales y cuándo Luca consulta una wiki. La
-[línea base de rendimiento](docs/rendimiento.md) registra tamaños y el protocolo
-para las mediciones nativas.
+- [User guide](docs/usage.md): modes, shortcuts, tables, diagrams, preferences,
+  opening from the system or the command line.
+- [Privacy and connectivity](docs/privacy.md): what stays on the device and
+  when Luca uses the network.
+- [Performance baseline](docs/performance.md) and
+  [distribution](docs/distribution.md).
+
+Luca is an initiative of [MediaFranca](https://mediafranca.net), released as
+free software under the [EUPL 1.2](LICENSE).
 
 ![Luca](./assets/luca-01.png)
 
-## Descargar
+## Download
 
-[Última versión](https://github.com/mediafranca/luca/releases/latest). En
-**Assets**, elige el archivo de tu sistema:
+[Latest release](https://github.com/mediafranca/luca/releases/latest). Under
+**Assets**, choose the file for your system:
 
-| Sistema | Archivo |
+| System | File |
 | --- | --- |
-| macOS (Apple Silicon e Intel) | `Luca_x.y.z_universal.dmg` |
-| Windows | `Luca_x.y.z_x64-setup.exe` o `.msi` |
-| Linux | `.AppImage`, `.deb` o `.rpm` |
+| macOS (Apple Silicon and Intel) | `Luca_x.y.z_universal.dmg` |
+| Windows | `Luca_x.y.z_x64-setup.exe` or `.msi` |
+| Linux | `.AppImage`, `.deb` or `.rpm` |
 
-Desde la 0.7.8, **Luca ▸ Buscar actualizaciones…** instala las versiones
-siguientes sin volver a descargar el instalador.
+From 0.7.8 on, **Luca ▸ Check for Updates…** downloads and installs later
+versions, verified against the updater key built into the app.
 
-Cada release incluye archivos `checksums-*.txt` con el tamaño en bytes y el
-SHA-256 de los instaladores producidos en macOS, Windows y Linux.
+Each release includes `checksums-*.txt` files with the size in bytes and the
+SHA-256 of every installer, and a `.sigstore.json` bundle per installer. The
+bundles are keyless Sigstore signatures made by the release workflow, and
+GitHub stores a provenance attestation for each file:
 
-La app de macOS lleva firma ad-hoc pero aún no está notarizada. Si el sistema
-dice que no se puede abrir, o Luca rebota en el Dock sin abrir, quita la
-cuarentena en Terminal:
+```sh
+gh attestation verify FILE --repo mediafranca/luca \
+  --signer-workflow mediafranca/luca/.github/workflows/release.yml
+```
+
+The macOS app carries an ad-hoc signature. If macOS says it cannot be opened,
+or Luca bounces in the Dock and never opens, remove the quarantine attribute in
+Terminal:
 
 ```bash
 xattr -cr /Applications/Luca.app
 ```
 
-«Abrir de todos modos» en Ajustes no basta: autoriza la apertura pero no quita
-el atributo de cuarentena.
+"Open Anyway" in System Settings is not enough: it allows the launch but does
+not remove the quarantine attribute.
 
-## Qué hace
+## What it does
 
-### Escribir
+### Writing
 
-- Editor CodeMirror 6 con resaltado de Markdown y de Wikitext, numeración de
-  líneas, búsqueda y reemplazo, ir a línea y multiselección (`⌘D` / `Ctrl+D`
-  añade la siguiente aparición).
-- Barra de formato que emite la sintaxis del formato del documento:
-  encabezados, énfasis, listas, citas, enlaces, código, tablas y notas al pie.
-- Editor visual de tablas, para Markdown (`|`) y Wikitext (`{| … |}`).
-- Notas al pie (`⌘⌥F`): en Markdown, la llamada `[^n]` tras la selección y su
-  definición al final del documento; en Wikitext, un `<ref>` en el sitio.
-- Paleta de comandos (`⌘⇧P`) y diálogo de atajos agrupado por menú (`F1`).
-- Modo zen a pantalla completa (`⌘⇧Z`).
+- CodeMirror 6 editor with Markdown and Wikitext highlighting, line numbers,
+  find and replace, go to line and multiple selections (`⌘D` / `Ctrl+D` adds
+  the next occurrence).
+- A formatting bar that emits the syntax of the document's format: headings,
+  emphasis, lists, quotes, links, code, tables and footnotes. Plain-text
+  documents have no bar.
+- A visual table editor for Markdown (`|`) and Wikitext (`{| … |}`) tables.
+- Footnotes (`⌘⌥F`): in Markdown, the `[^n]` reference after the selection and
+  its definition at the end of the document; in Wikitext, a `<ref>` in place.
+- Command palette (`⌘⇧P`) and a shortcut reference grouped by menu (`F1`).
+- Full-screen zen mode (`⌘⇧Z`).
 
-### Leer y revisar
+### Reading and reviewing
 
-- Tres modos de vista: código, dividido y renderizado (`⌘1`, `⌘2`, `⌘3`).
-- En la vista dividida, editor y vista previa se desplazan **a la par en ambos
-  sentidos**: el panel que mueves manda y el otro lo sigue bloque a bloque.
-- En la vista renderizada y en la dividida, pulsar un bloque lo abre con su
-  Markdown en el sitio, con la tipografía del texto renderizado.
-- La vista previa sólo rehace los bloques que cambiaron: los diagramas y las
-  imágenes que no tocaste no se vuelven a dibujar.
-- Diagramas Mermaid sin conexión, con los motores ELK, tidy-tree y ZenUML
-  empaquetados, y en modo estricto: un diagrama no ejecuta código.
-- Imágenes, audio y vídeo con rutas relativas al archivo abierto.
-- Esquema de encabezados como panel lateral opcional.
-- Exportar a PDF, siempre en papel claro aunque la pantalla esté en oscuro.
+- Three views: source, split and rendered (`⌘1`, `⌘2`, `⌘3`).
+- In split view, editor and preview scroll together in both directions: the
+  pane you move leads and the other follows block by block.
+- In the rendered and split views, clicking a block opens its source in place,
+  in the typeface of the rendered text.
+- The preview only rebuilds the blocks that changed: diagrams and images you
+  did not touch are not redrawn.
+- Offline Mermaid diagrams, with the ELK, tidy-tree and ZenUML engines bundled,
+  in strict mode: a diagram cannot run code.
+- Images, audio and video with paths relative to the open file.
+- Optional heading outline in a side panel.
+- PDF export, always on light paper even when the screen is dark.
 
-### Organizar el trabajo
+### Organising work
 
-- Varios documentos en pestañas, cada uno con su editor, historial, cursor y
-  scroll. Reabrir una ruta activa la pestaña existente.
-- Una sola instancia del proceso, con una o varias ventanas. Las pestañas se
-  reordenan, se separan en una ventana nueva y se vuelven a reunir.
-- Guardado atómico (temporal y reemplazo) y aviso si otro programa cambió el
-  archivo desde que lo abriste.
-- Sesión restaurable: pestañas, documento activo y borradores sin guardar,
-  que conservan la fecha con que se leyó el archivo para detectar ediciones
-  externas hechas con Luca cerrada. Se puede desactivar en Preferencias.
-- Recientes en **Archivo ▸ Abrir reciente**.
-- En macOS, cerrar la última pestaña deja la app en la barra de menús.
+- Documents in tabs, each with its own editor, history, cursor and scroll.
+  Reopening a path activates the existing tab.
+- A single process with one or more windows. Tabs can be reordered, moved to a
+  new window and gathered back.
+- Atomic saves (temporary file and rename) with a warning if another program
+  changed the file since you opened it.
+- Restorable session: tabs, the active document and unsaved drafts, which keep
+  the modification time the file had when read, so external edits made while
+  Luca was closed are detected. It can be turned off in Preferences.
+- Recent files in **File ▸ Open Recent**.
+- On macOS, closing the last tab leaves the app in the menu bar.
 
-### Wikitext y MediaWiki
+### Wikitext and MediaWiki
 
-- Formato por documento, detectado por extensión o elegido a mano.
-- Vista previa contra cualquier MediaWiki con `api.php` público, con la opción
-  de aplicar las CSS de esa wiki, aisladas del resto de la interfaz y
-  siguiendo el tema claro u oscuro de Luca.
-- El HTML que devuelve la wiki se sanea con DOMPurify antes de mostrarse.
+- Per-document format, detected by extension or chosen by hand.
+- Preview against any MediaWiki with a public `api.php`, optionally with that
+  wiki's CSS, isolated from the rest of the interface and following Luca's
+  light or dark theme.
+- The HTML returned by the wiki is sanitised with DOMPurify before display.
 
-### Personalizar
+### Personalising
 
-- Interfaz en español e inglés, según el sistema o a elección (`⌘,`).
-- Diseños con nombre: tipografías, medidas y colores de los temas claro y
-  oscuro, guardados como un juego que se duplica, se elimina y se exporta o
-  importa como JSON.
-- Paleta de Mermaid propia de Luca o uno de los temas de Mermaid.
-- Fuentes locales, sin descargas: IBM Plex Sans, Serif y Mono, Source Serif 4,
-  Roboto, Roboto Serif, Fira Code y JetBrains Mono.
+- Spanish and English interface, following the system or chosen by hand (`⌘,`).
+- Named designs: typefaces, measures and light/dark colours, kept as a set
+  that can be duplicated, renamed, deleted, exported and imported as JSON.
+- Luca's own Mermaid palette or one of Mermaid's themes.
+- Bundled fonts, no downloads: IBM Plex Sans, Serif and Mono, Source Serif 4,
+  Roboto, Roboto Serif, Fira Code and JetBrains Mono.
 
-## Línea de comandos
+## Command line
 
-    luca pagina.md notas.md
+    luca page.md notes.md
     luca --new
     luca --help
     luca --version
 
-Si Luca ya está abierto, los archivos se entregan a la instancia existente y se
-activa la ventana que corresponda.
+If Luca is already running, files are handed to the existing instance and the
+matching window is brought forward.
 
-Que el comando exista depende del instalador:
+Whether the command exists depends on the installer:
 
-| Instalación | ¿Queda el comando `luca`? |
+| Installation | `luca` command available? |
 | --- | --- |
-| `.deb` / `.rpm` | Sí: instalan `/usr/bin/luca`. |
-| `.msi` (Windows) | Sí: el instalador añade su carpeta al `PATH`. |
-| `.dmg` (macOS) | No: el ejecutable vive dentro de `Luca.app`. |
-| `.AppImage` | No: no instala nada fuera del archivo. |
+| `.deb` / `.rpm` | Yes: they install `/usr/bin/luca`. |
+| `.msi` (Windows) | Yes: the installer adds its folder to `PATH`. |
+| `.dmg` (macOS) | No: the executable lives inside `Luca.app`. |
+| `.AppImage` | No: nothing is installed outside the file. |
 | `-setup.exe` (Windows) | No. |
 
-En los tres últimos casos, **Preferencias ▸ Generales ▸ Línea de comandos**
-ofrece instalarlo: Luca crea un enlace en una carpeta que ya esté en tu `PATH` y
-en la que puedas escribir, sin pedir contraseña y sin modificar el `PATH`. Si
-prefieres hacerlo a mano:
+On macOS and with the AppImage, **Preferences ▸ General ▸ Command line** offers
+to install it: Luca creates a link in a folder that is already on your `PATH`
+and that you can write to, without asking for a password and without changing
+`PATH`. To do it by hand:
 
 ```sh
-# macOS y Linux (AppImage). Elige una carpeta de tu PATH donde puedas escribir.
+# Pick a folder on your PATH that you can write to.
 ln -s /Applications/Luca.app/Contents/MacOS/luca /usr/local/bin/luca   # macOS
-ln -s ~/Aplicaciones/Luca.AppImage ~/.local/bin/luca                   # AppImage
+ln -s ~/Applications/Luca.AppImage ~/.local/bin/luca                   # AppImage
 ```
 
 ```powershell
-# Windows, si instalaste con -setup.exe: añade la carpeta a tu PATH de usuario.
+# Windows, installed with -setup.exe: add the folder to your user PATH.
 $luca = "$env:LOCALAPPDATA\Programs\Luca"
 [Environment]::SetEnvironmentVariable(
   "Path", [Environment]::GetEnvironmentVariable("Path", "User") + ";$luca", "User")
 ```
 
-## Principios
+## Principles
 
-Estas garantías orientan cada cambio. El detalle verificable está en
-[`specs/`](specs/), escrito en [Allium](https://github.com/mediafranca).
+These guarantees steer every change. The verifiable detail lives in
+[`specs/`](specs/), written in [Allium](https://github.com/mediafranca).
 
-- **El texto es la fuente de verdad.** Luca guarda lo que escribiste, sin
-  normalizarlo. Preserva la sintaxis que no conoce, incluido YAML y líneas
-  `clave:: valor`.
-- **La vista previa es una proyección.** Puede dibujar, numerar y enlazar,
-  pero nunca reescribe el documento.
-- **Nada se pierde en silencio.** Cerrar con cambios pide confirmación;
-  sobrescribir un archivo modificado por otro programa también.
-- **Local primero.** Todo funciona sin conexión salvo la vista previa
-  Wikitext, que sólo consulta la wiki que configures.
-- **Contenido ajeno, sin privilegios.** El HTML se sanea, los diagramas no
-  ejecutan código y un `.md` ajeno no tiene acceso a la app.
+- **The text is the source of truth.** Luca saves what you wrote without
+  normalising it, and preserves syntax it does not understand, including YAML
+  and `key:: value` lines.
+- **The preview is a projection.** It may draw, number and link, but it never
+  rewrites the document.
+- **Nothing is lost silently.** Closing with unsaved changes asks first; so does
+  overwriting a file changed by another program.
+- **Local first.** Everything works offline except the Wikitext preview, which
+  only contacts the wiki you configure, and the update check, which only runs
+  when you ask.
+- **Foreign content has no privileges.** HTML is sanitised, diagrams do not run
+  code and a foreign `.md` file has no access to the app.
 
-## Accesibilidad
+## Accessibility
 
-Luca toma como referencia las [Pautas de Accesibilidad para el Contenido Web
-(WCAG) 2.2](https://www.w3.org/TR/WCAG22/), nivel AA: la interfaz es HTML en el
-WebView del sistema, así que los criterios web se aplican directamente. Lo que
-hoy está implementado lo respaldan
-[`specs/accesibilidad.allium`](specs/accesibilidad.allium) y
+Luca takes the [Web Content Accessibility Guidelines (WCAG) 2.2](https://www.w3.org/TR/WCAG22/),
+level AA, as its reference. Its interface is HTML running in the system
+WebView, so the web criteria apply directly. What is in place today is backed
+by [`specs/accesibilidad.allium`](specs/accesibilidad.allium) and
 [`tests/accessibility.test.mjs`](tests/accessibility.test.mjs):
 
-- **Operación por teclado** (WCAG 2.1.1): pestañas, comandos, preferencias y
-  acciones principales se recorren y activan sin dispositivo apuntador.
-- **Foco visible** (2.4.7) y **orden del foco** (2.4.3): todo control enfocado
-  muestra un indicador; al cerrar un diálogo, la paleta o las preferencias, el
-  foco vuelve al control que los abrió.
-- **Nombre, función, valor** (4.1.2): pestañas, regiones, diálogos, listas y
-  controles exponen roles y nombres accesibles, y señalan el elemento
-  seleccionado.
-- **Idioma de la página** (3.1.1): sigue el idioma de la interfaz.
-- **Presentación adaptable** (1.4.4, 1.4.12): tipografías, tamaños, medidas y
-  colores son preferencias, con temas claro y oscuro.
+- **Keyboard operation** (WCAG 2.1.1): tabs, commands, preferences and main
+  actions can be reached and activated without a pointing device. Tabs move
+  with the arrow keys, `Home` and `End`.
+- **Visible focus** (2.4.7) and **focus order** (2.4.3): every interactive
+  control shows a focus indicator. Closing a dialog, the palette or the
+  preferences page returns focus to the control that opened it, and `Esc`
+  closes them.
+- **Name, role, value** (4.1.2): tabs, regions, dialogs, lists and controls
+  expose roles and accessible names, and mark the selected item.
+- **Language of page** (3.1.1): follows the interface language.
+- **Adaptable presentation** (1.4.4, 1.4.12): typefaces, sizes, measures and
+  colours are user preferences, with light and dark themes. The zen-mode
+  toolbar animation honours the system's reduced-motion setting.
 
-Falta por verificar: no hay una auditoría formal, no se ha medido el contraste
-de los temas por omisión y no se ha probado de forma sistemática con lectores
-de pantalla (VoiceOver, NVDA, Orca). Un problema de accesibilidad es un error:
-repórtalo en los [issues](https://github.com/mediafranca/luca/issues).
+Not yet verified: there is no formal audit, colour contrast of the default
+themes has not been measured, and screen-reader use (VoiceOver, NVDA, Orca) has
+not been tested systematically. Accessibility problems are bugs: please report
+them in the [issue tracker](https://github.com/mediafranca/luca/issues).
 
-## Arquitectura
+## Architecture
 
-Luca es una aplicación [Tauri 2](https://v2.tauri.app): un proceso nativo en
-Rust que gestiona ventanas, menús y archivos, y una interfaz web en HTML, CSS y
-JavaScript sin framework que corre en el WebView del sistema (WebKit en macOS
-y Linux, WebView2 en Windows). Por eso los instaladores pesan unos pocos
-megabytes.
+Luca is a [Tauri 2](https://v2.tauri.app) application: a native Rust process
+that manages windows, menus and files, and a framework-free HTML, CSS and
+JavaScript interface running in the system WebView (WebKit on macOS and Linux,
+WebView2 on Windows). That is why the installers weigh only a few megabytes.
 
 ```mermaid
 flowchart LR
-  subgraph SO["Sistema operativo"]
-    FS[("Archivos .md / .wiki")]
-    OPEN["Finder · Explorador · CLI"]
+  subgraph OS["Operating system"]
+    FS[("Files .md / .wiki")]
+    OPEN["Finder · Explorer · CLI"]
   end
 
-  subgraph RUST["Proceso nativo · src-tauri/src/main.rs"]
-    IO["E/S de archivos<br/>guardado atómico y mtime"]
-    WIN["Ventanas e instancia única"]
-    MENU["Menú nativo"]
-    CLI["Comando luca"]
+  subgraph RUST["Native process · src-tauri/src/main.rs"]
+    IO["File I/O<br/>atomic save and mtime"]
+    WIN["Windows and single instance"]
+    MENU["Native menu"]
+    CLI["luca command"]
   end
 
   subgraph WEB["WebView · ui/"]
-    APP["app.js<br/>documentos, pestañas, modos"]
+    APP["app.js<br/>documents, tabs, modes"]
     ED["editor.src.js<br/>CodeMirror 6"]
-    PV["Vista previa<br/>marked · DOMPurify · Mermaid"]
-    BE["block-edit.js<br/>edición en el sitio"]
+    PV["Preview<br/>marked · DOMPurify · Mermaid"]
+    BE["block-edit.js<br/>in-place editing"]
     TB["toolbar.js · table-editor.js"]
     I18N["i18n.js<br/>es / en"]
   end
@@ -238,280 +251,251 @@ flowchart LR
   OPEN --> WIN
   FS <--> IO
   APP -- "invoke: read_file, write_file, stat" --> IO
-  WIN -- "evento launch-request" --> APP
-  MENU -- "evento menu" --> APP
+  WIN -- "launch-request event" --> APP
+  MENU -- "menu event" --> APP
   I18N -- "set_menu_labels" --> MENU
   APP --> ED
   APP --> PV
   PV --> BE
-  BE -- "rango del bloque" --> ED
+  BE -- "block range" --> ED
   TB --> ED
   APP -- "parse_wikitext" --> IO
   IO -.-> WIKI
 ```
 
-El texto vive en CodeMirror. Todo lo demás —vista previa, esquema, sesión,
-título de la pestaña— se deriva de él.
+The text lives in CodeMirror. Everything else (preview, outline, session, tab
+title) is derived from it.
 
-### Abrir un archivo desde el sistema
+### Opening a file from the system
 
-Una segunda instancia nunca abre otra app: entrega las rutas a la que ya está
-corriendo, que avisa al frontend y éste las recoge.
+A second instance never opens another app: it hands its paths to the one
+already running, which notifies the frontend, which collects them.
 
 ```mermaid
 sequenceDiagram
-  participant U as Usuario
-  participant SO as Finder / CLI
+  participant U as User
+  participant OS as Finder / CLI
   participant R as Luca (Rust)
   participant W as WebView (app.js)
 
-  U->>SO: doble clic en capitulo.md
-  SO->>R: RunEvent::Opened o segunda instancia
-  R->>R: encola la ruta
-  R-->>W: evento launch-request
+  U->>OS: double-click chapter.md
+  OS->>R: RunEvent::Opened or second instance
+  R->>R: queues the path
+  R-->>W: launch-request event
   W->>R: invoke take_opened_files
-  R-->>W: [ruta]
-  alt la ruta ya está abierta
-    W->>W: activa su pestaña
-  else ruta nueva
+  R-->>W: [path]
+  alt path already open
+    W->>W: activates its tab
+  else new path
     W->>R: invoke read_file + stat
-    R-->>W: texto y mtime
-    W->>W: nueva pestaña con su editor
+    R-->>W: text and mtime
+    W->>W: new tab with its own editor
   end
 ```
 
-### Guardar sin perder nada
+### Saving without losing anything
 
 ```mermaid
 flowchart TD
-  A["⌘S"] --> B{"¿Tiene ruta?"}
-  B -- no --> C["Diálogo Guardar como"]
-  B -- sí --> D["stat: mtime actual"]
+  A["⌘S"] --> B{"Has a path?"}
+  B -- no --> C["Save As dialog"]
+  B -- yes --> D["stat: current mtime"]
   C --> F
-  D --> E{"¿Cambió desde<br/>que se leyó?"}
-  E -- sí --> Q{"¿Sobrescribir?"}
-  Q -- no --> X["No se toca el disco"]
-  Q -- sí --> F
-  E -- no --> F["write_file:<br/>temporal + rename atómico"]
-  F --> G["Se guarda el nuevo mtime<br/>y la pestaña queda limpia"]
+  D --> E{"Changed since<br/>it was read?"}
+  E -- yes --> Q{"Overwrite?"}
+  Q -- no --> X["Disk untouched"]
+  Q -- yes --> F
+  E -- no --> F["write_file:<br/>temporary + atomic rename"]
+  F --> G["New mtime stored,<br/>tab marked clean"]
 ```
 
-### Del texto a la vista previa
+### From text to preview
 
-La vista previa se rehace tras una pausa breve al escribir y sólo toca lo que
-cambió.
+The preview is rebuilt after a short pause in typing and only touches what
+changed.
 
 ```mermaid
 flowchart LR
-  T["Texto del editor"] --> L["marked.lexer<br/>tokens de nivel superior"]
-  L --> H["HTML saneado por bloque<br/>+ línea y rango de origen"]
-  H --> R{"¿Mismo HTML que<br/>en el render anterior?"}
-  R -- sí --> K["Se conserva el nodo<br/>con su diagrama e imágenes"]
-  R -- no --> P["Se prepara fuera del DOM:<br/>medios locales, Mermaid, tablas"]
-  K --> D["Se insertan sólo<br/>los nodos que se movieron"]
+  T["Editor text"] --> L["marked.lexer<br/>top-level tokens"]
+  L --> H["Sanitised HTML per block<br/>+ source line and range"]
+  H --> R{"Same HTML as<br/>last render?"}
+  R -- yes --> K["Node kept<br/>with its diagram and images"]
+  R -- no --> P["Prepared off-DOM:<br/>local media, Mermaid, tables"]
+  K --> D["Only nodes that moved<br/>are inserted"]
   P --> D
-  D --> S["Scroll a la par<br/>por las líneas de origen"]
+  D --> S["Scroll in step<br/>by source lines"]
 ```
 
-Cada bloque renderizado lleva la línea y el rango del texto de donde salió.
-Esa marca alimenta tres cosas: el scroll sincronizado, la edición en el sitio
-(que reemplaza sólo ese rango del documento) y el botón de edición de tablas.
+Each rendered block carries the line and range of the text it came from. That
+mark feeds three things: synchronised scrolling, in-place editing (which
+replaces only that range of the document) and the table-editing button.
 
-### Mapa de fuentes
+### Source map
 
-| Archivo o carpeta | Responsabilidad |
+| File or folder | Responsibility |
 | --- | --- |
-| `ui/app.js` | Documentos y pestañas, apertura y guardado, vista previa, modos, preferencias e IPC con Tauri. |
-| `ui/editor.src.js` | API del editor CodeMirror 6, temas y medición tipográfica. Se empaqueta con esbuild. |
-| `ui/block-edit.js` | Edición por bloques en la vista renderizada. |
-| `ui/toolbar.js`, `ui/table-editor.js` | Barra de formato y editor visual de tablas, según el formato del documento. |
-| `ui/format-syntax.js` | Sintaxis por formato (inline, encabezados, listas, bloques, enlaces). |
-| `ui/markdown-table.js`, `ui/wikitext-table.js` | Lectura y escritura de tablas sobre un mismo modelo. |
-| `ui/footnotes.js` | Inserción de notas al pie y su extensión para marked. |
-| `ui/preview-behavior.js` | Enlaces, anclas, CSS de la wiki y cálculo del scroll a la par. |
-| `ui/session-state.js`, `ui/settings-state.js` | Sesión restaurable, recientes, diseños y migración de preferencias. |
-| `ui/i18n.js` | Catálogo de interfaz (es/en). Única fuente de texto de la app, también del menú nativo. |
-| `ui/index.html` | DOM, estilos, tokens de diseño, fuentes locales, modos, zen e impresión. |
-| `src-tauri/src/main.rs` | E/S de archivos, ventanas, menú nativo, instancia única, CLI y apertura desde el sistema. |
-| `src-tauri/tauri.conf.json` | Empaquetado, CSP, ventana y asociaciones de archivo. |
-| `scripts/vendor.mjs` | Copia las dependencias de ejecución y empaqueta CodeMirror. |
-| `specs/*.allium` | Contratos de comportamiento. |
+| `ui/app.js` | Documents and tabs, opening and saving, preview, modes, preferences and IPC with Tauri. |
+| `ui/editor.src.js` | CodeMirror 6 editor API, themes and font measurement. Bundled with esbuild. |
+| `ui/block-edit.js` | Block editing in the rendered view. |
+| `ui/toolbar.js`, `ui/table-editor.js` | Formatting bar and visual table editor, per document format. |
+| `ui/format-syntax.js` | Syntax per format (inline, headings, lists, blocks, links). |
+| `ui/markdown-table.js`, `ui/wikitext-table.js` | Reading and writing tables over one shared model. |
+| `ui/footnotes.js` | Footnote insertion and its marked extension. |
+| `ui/preview-behavior.js` | Links, anchors, wiki CSS and the scroll-in-step calculation. |
+| `ui/session-state.js`, `ui/settings-state.js` | Restorable session, recent files, designs and settings migration. |
+| `ui/i18n.js` | Interface catalogue (es/en). The app's only source of text, native menu included. |
+| `ui/index.html` | DOM, styles, design tokens, local fonts, modes, zen and print. |
+| `src-tauri/src/main.rs` | File I/O, windows, native menu, single instance, CLI and opening from the system. |
+| `src-tauri/tauri.conf.json` | Packaging, CSP, window and file associations. |
+| `scripts/vendor.mjs` | Copies runtime dependencies and bundles CodeMirror. |
+| `specs/*.allium` | Behaviour contracts. |
 
-## Desde el código
+## Building from source
 
-Requiere [Rust](https://rustup.rs), la CLI de Tauri 2 y [Node.js](https://nodejs.org).
+Requires [Rust](https://rustup.rs), the Tauri 2 CLI and
+[Node.js](https://nodejs.org).
 
 ```bash
 npm install
-cargo tauri dev      # desarrollo
-cargo tauri build    # instaladores locales
+cargo tauri dev      # development
+cargo tauri build    # local installers
 ```
 
-Los hooks de Tauri ejecutan `npm run vendor`, que reconstruye siempre
-`ui/vendor/` (no se versiona).
+Tauri's hooks run `npm run vendor`, which always rebuilds `ui/vendor/` (not
+versioned).
 
-Comprobaciones, en el orden en que las corre el CI:
+Checks, in the order CI runs them:
 
 ```sh
 npm ci
-npm test                                         # tests de Node + empaquetado
+npm test                                         # Node tests + packaging
 cargo fmt --check --manifest-path src-tauri/Cargo.toml
 cargo check --manifest-path src-tauri/Cargo.toml
-cargo test --manifest-path src-tauri/Cargo.toml  # tests de Rust
-allium check specs/                              # specs, si tienes la CLI
+cargo test --manifest-path src-tauri/Cargo.toml  # Rust tests
+allium check specs/                              # specs, if you have the CLI
 ```
 
-Que los tests pasen no prueba que la app funcione: los cambios que tocan la
-interfaz se verifican abriendo Luca en Tauri. Etiquetar `vX.Y.Z` dispara
-`.github/workflows/release.yml`, que compila y publica los instaladores de las
-tres plataformas.
+Passing tests do not prove the app works: changes that touch the interface are
+checked by opening Luca in Tauri. Tagging `vX.Y.Z` triggers
+`.github/workflows/release.yml`, which builds and publishes the installers for
+all three platforms.
 
-Contribuciones: ver [CONTRIBUTING.md](CONTRIBUTING.md).
-Dependencias y licencias: ver [THIRD_PARTY.md](THIRD_PARTY.md).
+Contributing: [CONTRIBUTING.md](CONTRIBUTING.md). Dependencies and licences:
+[THIRD_PARTY.md](THIRD_PARTY.md).
 
-## Hoja de ruta
+## Roadmap
 
-```mermaid
-flowchart LR
-  subgraph HECHO["Hecho · 0.7"]
-    direction TB
-    h1["Interfaz es / en"]
-    h2["Diseños con nombre"]
-    h3["Notas al pie"]
-    h4["Scroll a la par<br/>y render incremental"]
-  end
-  subgraph PROX["Próximo"]
-    direction TB
-    p1["Fluidez al escribir"]
-    p2["Prueba de humo nativa"]
-    p3["Un solo despachador<br/>de comandos"]
-  end
-  subgraph DIST["Distribución"]
-    direction TB
-    d1["Notarización macOS"]
-    d2["Cask de Homebrew"]
-    d3["Flathub"]
-  end
-  subgraph ABIERTO["Por decidir"]
-    direction TB
-    a1["Vista rápida con Espacio"]
-    a2["luca --wait"]
-    a3["Protocolo con Vera"]
-  end
-  HECHO --> PROX --> DIST --> ABIERTO
-```
+### Next: writing flow
 
-### Próximo: fluidez al escribir
+- **Highlight the active block** in the preview, following the cursor.
+- **Auto-close** `**`, `` ` ``, `[]` and `()` when typing over a selection.
+- **Continue lists** on Enter and leave them on an empty Enter.
+- **Paste a URL over a selection** to turn it into a link.
+- Realign scrolling when an image finishes loading after the render.
 
-- **Bloque activo resaltado** en la vista previa, siguiendo al cursor.
-- **Cierre automático** de `**`, `` ` ``, `[]` y `()` al escribir sobre una
-  selección.
-- **Continuar listas** con Enter y salir de ellas con un Enter vacío.
-- **Pegar una URL sobre una selección** para convertirla en enlace.
-- Realinear el scroll cuando una imagen termina de cargar después del render.
+### Next: robustness
 
-### Próximo: solidez
+- **Smoke test of the native app**: initial document, keyboard input, open,
+  save and toolbar present. Today this check is manual, and it is the one that
+  has been missed the most.
+- **A single command dispatcher** for menu, keyboard and palette, with open and
+  save tests.
+- Translate `luca --help`, which is still only in Spanish.
+- Gather windows reporting every failure, not just the first.
+- `PATH` parity between the Windows `-setup.exe` installer and the `.msi`.
 
-- **Prueba de humo en la app nativa**: documento inicial, entrada de teclado,
-  abrir, guardar y presencia de la barra. Hoy esa verificación es manual y es
-  la que más falta ha hecho.
-- **Un solo despachador de comandos** para menú, teclado y paleta, con pruebas
-  de abrir y guardar.
-- Traducir los textos que aún no pasan por el catálogo (`luca --help`, el
-  botón de edición de tablas).
-- Reunir ventanas informando de todos los fallos, no sólo del primero.
-- Paridad del instalador `-setup.exe` de Windows con el `.msi` en el `PATH`.
+### Distribution
 
-### Distribución
+- **Windows code signing** through a free signing programme for open-source
+  projects.
+- **Homebrew cask.** Validate installation from the project's tap, including
+  Gatekeeper quarantine and file associations. See
+  [docs/distribution.md](docs/distribution.md).
 
-- **Firmas independientes.** Cada instalador se firma con Sigstore usando la
-  identidad efímera del workflow y recibe una attestation de procedencia de
-  GitHub. Esto permite comprobar origen e integridad sin custodiar una clave
-  privada de larga duración; no sustituye la confianza propia de Gatekeeper o
-  SmartScreen.
-- **Cask de Homebrew.** `brew install --cask luca` dejaría la app lista sin
-  tocar la cuarentena. Sin coste.
-- **Flatpak independiente.** Se puede generar un bundle o repositorio propio y
-  distribuirlo desde GitHub Releases. Flathub es una ruta distinta: exige que
-  una persona escriba el manifiesto y toda la propuesta, prohíbe asistencia de
-  IA en ese material y evalúa por separado el código generado que se declare.
+### Open questions
 
-### Por decidir
+Questions left open in the specs, waiting for a concrete need:
 
-Preguntas abiertas en las specs, que esperan una necesidad concreta:
+- A rendered preview when pressing Space in each system's file browser (Quick
+  Look on macOS, Preview Handler on Windows, Sushi on Linux).
+- `luca --wait <path>`, so another tool knows when the document was closed.
+- A richer protocol with Vera (deep link or RPC), only if needed; today the
+  integration is file associations.
+- In block editing: where the cursor lands when a block is selected, and
+  whether Enter at the end of a paragraph creates a new block or a line break
+  inside the same one.
 
-- Vista previa renderizada al pulsar Espacio en el explorador de cada sistema
-  (Quick Look en macOS, Preview Handler en Windows, Sushi en Linux).
-- `luca --wait <ruta>`, para que otra herramienta sepa cuándo se cerró el
-  documento.
-- Un protocolo mayor con Vera (deep-link o RPC) sólo si hace falta; hoy la
-  integración son las asociaciones de archivo.
-- En la edición por bloques: dónde cae el cursor al señalar un bloque, y si
-  Enter al final de un párrafo crea un bloque nuevo o un salto dentro del
-  mismo.
+## Changelog
 
-## Cambios por versión
+Luca follows [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html).
+The compatibility contract and release rules are in
+[CONTRIBUTING.md](CONTRIBUTING.md#versioning). Versions below 1.0.0 are provisional.
 
-- **0.7.8:** «Buscar actualizaciones…» en el menú Luca descarga e instala la
-  versión nueva, verificada con la firma del updater, en macOS, Windows y Linux
-  (AppImage, `.deb` y `.rpm`). Reconoce `.mw` como Wikitext. Los textos del
-  editor de tablas pasan al catálogo es/en.
-- **0.7.7:** abre y guarda texto plano (`.txt`) sin imponer marcado, barra de
-  formato ni esquema; registra Luca como editor alternativo de esos archivos.
-  Los instaladores se publican como borrador con firmas Sigstore keyless,
-  attestations de procedencia y comprobación por hashes.
-- **0.7.6:** el editor y la vista previa se desplazan a la par en ambos
-  sentidos; la vista previa sólo rehace los bloques que cambiaron y un
-  diagrama editado se mantiene hasta que el nuevo está listo; menos trabajo
-  por pulsación (sesión, esquema y copia del texto); README ampliado con
-  arquitectura y hoja de ruta.
-- **0.7.5:** notas al pie (`⌘⌥F`), ayuda de atajos agrupada en Preferencias,
-  borradores restaurados que detectan ediciones externas y Mermaid en modo
-  estricto.
-- **0.7.4:** doble clic desde el Finder abre el archivo correcto, restaurar la
-  sesión pasa a ser opcional y en macOS se pueden cerrar todos los documentos
-  sin salir.
-- **0.7.3:** recupera el build de macOS (firma ad-hoc) y la vista previa de la
-  wiki sigue el tema claro u oscuro.
-- **0.7.1:** interfaz en español e inglés, diseños con nombre, CSS de la wiki
-  e instalación del comando `luca` desde Preferencias.
-- **0.6.1:** rescate de 0.6.0: CSP que bloqueaba los estilos de CodeMirror,
-  confirmaciones que no bloqueaban, guardado byte-fiel CRLF, barra y tablas
-  según el formato, recientes en el menú Archivo y esquema como panel lateral.
-- **0.6.0:** edición Markdown y Wikitext por documento; preview MediaWiki
-  saneada; paleta, ayuda, búsqueda, esquema, recuperación y recientes; pestañas
-  entre ventanas; migración de preferencias, diagnóstico exportable y permisos
-  de red/archivos más estrechos. Retirada: no usar.
-- **0.5.0:** instancia única, apertura múltiple y CLI; pestañas reordenables;
-  multiselección; edición por bloques también en vista dividida; enlaces web en
-  el navegador predeterminado; identidad pública e instaladores actualizados.
-- **0.4.2:** fuentes locales Source Serif 4 y Fira Code.
-- **0.4.1:** correcciones de pestañas y mejoras de presentación.
+- **0.7.9:** closing any window confirms unsaved tabs; menu and tab-transfer
+  events reach the intended window. Launching with a file restores the previous
+  session before opening it, preserving drafts. Fix automatic format detection
+  after Save As and include plain-text tabs in diagnostics. Consolidate English
+  documentation and Linux metadata, remove Flatpak packaging, document SemVer
+  and invite installation feedback in releases.
+- **0.7.8:** **Check for Updates…** in the Luca menu downloads and installs the
+  new version, verified with the updater signature, on macOS, Windows and Linux
+  (AppImage, `.deb` and `.rpm`). `.mw` is recognised as Wikitext. The table
+  editor's texts move into the es/en catalogue.
+- **0.7.7:** opens and saves plain text (`.txt`) without imposing markup, a
+  formatting bar or an outline; registers Luca as an alternative editor for
+  those files. Installers are published as drafts with keyless Sigstore
+  signatures, provenance attestations and hash checks.
+- **0.7.6:** editor and preview scroll in step in both directions; the preview
+  only rebuilds changed blocks and an edited diagram stays visible until the
+  new one is ready; less work per keystroke (session, outline and text copy).
+- **0.7.5:** footnotes (`⌘⌥F`), shortcut help grouped in Preferences, restored
+  drafts that detect external edits, and Mermaid in strict mode.
+- **0.7.4:** double-clicking in the Finder opens the right file, session
+  restore becomes optional and on macOS all documents can be closed without
+  quitting.
+- **0.7.3:** restores the macOS build (ad-hoc signature) and the wiki preview
+  follows the light or dark theme.
+- **0.7.1:** Spanish and English interface, named designs, wiki CSS and
+  installing the `luca` command from Preferences.
+- **0.6.1:** rescue of 0.6.0: a CSP that blocked CodeMirror's styles,
+  confirmations that did not block, byte-faithful CRLF saving, toolbar and
+  tables per format, recent files in the File menu and the outline as a side
+  panel.
+- **0.6.0:** per-document Markdown and Wikitext editing; sanitised MediaWiki
+  preview; palette, help, search, outline, recovery and recent files; tabs
+  across windows; settings migration, exportable diagnostics and narrower
+  network and file permissions. Withdrawn: do not use.
+- **0.5.0:** single instance, multiple opening and CLI; reorderable tabs;
+  multiple selections; block editing in split view too; web links in the
+  default browser; public identity and updated installers.
+- **0.4.2:** local Source Serif 4 and Fira Code fonts.
+- **0.4.1:** tab fixes and presentation improvements.
 
-El informe del rescate de 0.6 está en [`plan.md`](plan.md).
+## About Luca
 
-## Acerca de Luca
+Named after Luca Pacioli, who studied the geometric construction of letters in
+*Divina proportione* (1509). The icon is his «L».
 
-Por Luca Pacioli, que en *Divina proportione* (1509) estudió la construcción
-geométrica de las letras. El ícono es su «L».
-
-Luca es una iniciativa de **MediaFranca**, creada por **Herbert Spencer**.
-Su procedencia y ficha de obra se documentan también en
+Luca is a [MediaFranca](https://mediafranca.net) initiative, created by
+[Herbert Spencer González](https://github.com/hspencer). It was designed as the
+native external editor for [Vera](https://github.com/mediafranca/vera), but
+does not depend on it: Vera hands over a file, Luca edits and saves it as it
+is. Its provenance and work record are also documented in
 [Casiopea](https://wiki.ead.pucv.cl/Luca).
 
-## Vera
+## Licence
 
-Luca forma parte de [MediaFranca](https://github.com/mediafranca) y fue pensado
-para ser el editor externo nativo para [Vera](https://github.com/mediafranca/vera).
-
-## Licencia
-
-Obra de [Herbert Spencer González](https://github.com/hspencer), bajo la
-[EUPL 1.2](LICENSE).
+Released under the [European Union Public Licence 1.2](LICENSE).
 
 <div align="center">
-<img src="assets/raised-fist.svg" width="56" alt="Puño alzado"><br>
-<sub>Puño alzado: Eugenio Hansen, OFS,
-<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>, vía
+<p>
+<a href="https://github.com/mediafranca/luca/releases/latest"><img src="https://img.shields.io/github/v/release/mediafranca/luca?style=flat" alt="Latest release"></a>
+<a href="https://github.com/mediafranca/luca/actions/workflows/release.yml"><img src="https://img.shields.io/github/actions/workflow/status/mediafranca/luca/release.yml?style=flat&amp;label=release" alt="Release workflow"></a>
+<a href="LICENSE"><img src="https://img.shields.io/badge/licence-EUPL%201.2-blue?style=flat" alt="Licence: EUPL 1.2"></a>
+<a href="https://github.com/mediafranca/luca/releases/latest"><img src="https://img.shields.io/badge/platforms-macOS%20%C2%B7%20Windows%20%C2%B7%20Linux-555?style=flat" alt="Platforms: macOS, Windows and Linux"></a>
+</p>
+<img src="assets/raised-fist.svg" width="56" alt="Raised fist"><br>
+<sub>Raised fist: Eugenio Hansen, OFS,
+<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>, via
 <a href="https://commons.wikimedia.org/w/index.php?curid=65787095">Wikimedia Commons</a>.</sub>
 </div>
