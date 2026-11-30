@@ -13,3 +13,4 @@ node_modules/
 # Notas y guía privadas
 /AGENTS.md
 /docs/notas.md
+/.claude/
