@@ -19,7 +19,11 @@ assert.equal(config.version, packageJson.version, "package.json y Tauri deben co
 assert.equal(packageLock.version, packageJson.version, "package-lock.json debe compartir versión");
 assert.equal(packageLock.packages[""].version, packageJson.version, "la raíz del lockfile debe compartir versión");
 assert.equal(cargoToml.match(/^version = "([^"]+)"/m)?.[1], packageJson.version, "Cargo debe compartir versión");
-assert.equal(cargoLock.match(/\[\[package\]\]\nname = "luca"\nversion = "([^"]+)"/)?.[1], packageJson.version, "Cargo.lock debe compartir versión");
+const cargoLockVersion = /\[\[package\]\]\r?\nname = "luca"\r?\nversion = "([^"]+)"/;
+for (const newline of ["\n", "\r\n"]) {
+  assert.equal(['[[package]]', 'name = "luca"', 'version = "0.7.10"'].join(newline).match(cargoLockVersion)?.[1], "0.7.10", "leer Cargo.lock con LF y CRLF");
+}
+assert.equal(cargoLock.match(cargoLockVersion)?.[1], packageJson.version, "Cargo.lock debe compartir versión");
 if (process.env.GITHUB_REF_TYPE === "tag") {
   assert.equal(process.env.GITHUB_REF_NAME, `v${packageJson.version}`, "el tag debe coincidir con la versión empaquetada");
 }

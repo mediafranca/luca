@@ -431,12 +431,13 @@ Luca follows [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html).
 The compatibility contract and release rules are in
 [CONTRIBUTING.md](CONTRIBUTING.md#versioning). Versions below 1.0.0 are provisional.
 
-- **0.7.9:** closing any window confirms unsaved tabs; menu and tab-transfer
+- **0.7.10:** closing any window confirms unsaved tabs; menu and tab-transfer
   events reach the intended window. Launching with a file restores the previous
   session before opening it, preserving drafts. Fix automatic format detection
   after Save As and include plain-text tabs in diagnostics. Consolidate English
   documentation and Linux metadata, remove Flatpak packaging, document SemVer
-  and invite installation feedback in releases.
+  and invite installation feedback in releases. Accept Windows line endings
+  in the version check; 0.7.9 was not published after that check failed in CI.
 - **0.7.8:** **Check for Updates…** in the Luca menu downloads and installs the
   new version, verified with the updater signature, on macOS, Windows and Linux
   (AppImage, `.deb` and `.rpm`). `.mw` is recognised as Wikitext. The table
