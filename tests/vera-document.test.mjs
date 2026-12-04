@@ -9,7 +9,7 @@ import { veraKeyBindings } from "../ui/vera-editor-keys.js";
 import { interpretedFormat } from "../ui/document-format.js";
 import { transferableTab } from "../ui/window-transfer.js";
 
-const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
+const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8").replace(/\r\n/g, "\n");
 const oracle = transformSync(read("./fixtures/vera/external-editing-166b150c.ts"), { loader: "ts", format: "esm" }).code;
 const { planExternalPageEdits } = await import(`data:text/javascript;base64,${Buffer.from(oracle).toString("base64")}`);
 

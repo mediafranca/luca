@@ -429,7 +429,7 @@ Luca follows [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html).
 The compatibility contract and release rules are in
 [CONTRIBUTING.md](CONTRIBUTING.md#versioning). Versions below 1.0.0 are provisional.
 
-- **0.9.0:** native VERA draft editing, detected from a sibling version-1
+- **0.9.1:** native VERA draft editing, detected from a sibling version-1
   `manifest.json` for `page_markdown`, regardless of the file extension. Preview
   page and block properties and the ordered tree with VERA-style threading.
   Edit literal source without automatic list or indentation rewrites; preserve
@@ -437,6 +437,8 @@ The compatibility contract and release rules are in
   block IDs. Saving only updates the local draft; acceptance and new identities
   remain in VERA. Save As creates an unlinked copy. Compatibility tests run
   against VERA PR #295's acceptance planner, including new parent and child blocks.
+  Accept Windows line endings in the compatibility test harness. Version 0.9.0
+  was not published because that harness assumed Unix line endings.
 - **0.8.0:** open local Markdown, Wikitext and text links from the preview in
   another Luca window, inheriting split or rendered mode. Already-open files
   reuse their window and preserve unsaved changes. Document navigation uses
