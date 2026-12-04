@@ -1,6 +1,6 @@
 cask "luca" do
-  version "0.7.8"
-  sha256 "c2170337845c86065ccfe4399aa7677aefdffe286270551826b4203a8246a27f"
+  version "0.8.0"
+  sha256 "28c1f832c689e3bc409d233a89446575cba31311ad6f91baac02c800c89db354"
 
   url "https://github.com/mediafranca/luca/releases/download/v#{version}/Luca_#{version}_universal.dmg"
   name "Luca"
