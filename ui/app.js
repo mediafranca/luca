@@ -6,7 +6,7 @@ import { addFootnote, createEditorToolbar, editDocumentTableAtIndex } from "./to
 import { footnoteExtension } from "./footnotes.js";
 import { icon } from "./icons.js";
 import { beginBlockEdit, exitBlockEdit } from "./block-edit.js";
-import { externalWebUrl, isEditablePreviewMode, isInternalAnchor, lineToY, scopeWikiCss, yToLine } from "./preview-behavior.js";
+import { externalWebUrl, isEditablePreviewMode, isInternalAnchor, localFileLink, lineToY, scopeWikiCss, yToLine } from "./preview-behavior.js";
 import { moveByOffset, reorderById } from "./tab-order.js";
 import { extensionMismatch, interpretedFormat } from "./document-format.js";
 import DOMPurify from "./vendor/dompurify/purify.es.mjs";
@@ -890,6 +890,16 @@ async function receiveTransferredTabs() {
     await closeDoc(docs[0], { force: true, replacement: false });
   }
   for (const payload of incoming) {
+    if (payload.openPath) {
+      try {
+        const doc = await openPath(payload.openPath);
+        if (doc) {
+          await applyMode(payload.mode);
+          if (payload.fragment) doc.previewEl.querySelector(`[id="${CSS.escape(payload.fragment)}"]`)?.scrollIntoView({ block: "start" });
+        }
+      } catch (error) { alert(error); }
+      continue;
+    }
     const doc = makeDoc(payload.editorState?.doc || "", payload.path, payload.formatSelection || "auto", payload);
     if (payload.mode) applyMode(payload.mode);
     rememberRecent(payload.path);
@@ -960,6 +970,7 @@ if (TAURI) {
     else if (id === "move_tab_right") { if (a) moveTab(a, 1); }
     else if (id === "about") openAbout();
     else if (id === "check_updates") checkUpdates();
+    else if (id === "install_cli") installCliFromMenu();
     else if (id === "select_next_occurrence") { a?.ed.selectNextOccurrence(); }
     else if (id === "footnote") { if (a) addFootnote(a); }
     else if (id === "command_palette") openCommandPalette();
@@ -1201,8 +1212,9 @@ function applyMode(m) {
     b.classList.toggle("active", b.dataset.mode === m);
   try { localStorage.setItem("luca.mode", m); } catch {}
   if (active && !isEditablePreviewMode(m)) exitBlockEdit(active);
-  if (active && m !== "source") renderDoc(active);
+  const rendering = active && m !== "source" ? renderDoc(active) : null;
   if (active) syncPreview(active);
+  return rendering;
 }
 
 const shortcutPrefix = navigator.platform?.includes("Mac") ? "⌘" : "Ctrl+";
@@ -1350,6 +1362,16 @@ previewsEl.addEventListener("click", async (e) => {
     return;
   }
 
+  const file = localFileLink(href, active?.path);
+  if (file && TAURI) {
+    e.preventDefault();
+    e.stopPropagation();
+    const mode = document.body.dataset.mode;
+    try { await TAURI.core.invoke("create_editor_window", { path: file.path, mode, fragment: file.fragment }); }
+    catch (error) { alert(error); }
+    return;
+  }
+
   const doc = active;
   if (!doc || !isEditablePreviewMode(document.body.dataset.mode)) return;
   if (e.target.closest(".block-edit, .preview-edit-table")) return;
@@ -1467,6 +1489,10 @@ let pdfBusy = false;
 async function exportPdf() {
   if (!active || pdfBusy) return;
   pdfBusy = true;
+  const name = baseName(active.path);
+  const extension = name.lastIndexOf(".");
+  const filename = `${extension > 0 ? name.slice(0, extension) : name}.pdf`;
+  const prevTitle = document.title;
   const root = document.documentElement;
   const prevTheme = root.getAttribute("data-theme");
   // Wikitext no lleva Mermaid: no vale un segundo viaje a la wiki por el tema.
@@ -1478,8 +1504,10 @@ async function exportPdf() {
     if (toLight) { root.setAttribute("data-theme", "light"); initMermaid(); }
     await renderDoc(active, true);
     document.head.append(st);
-    try { await TAURI.core.invoke("print_with_margins"); } catch { window.print(); }
+    document.title = filename;
+    try { await TAURI.core.invoke("print_with_margins", { filename }); } catch { window.print(); }
   } finally {
+    document.title = prevTitle;
     st.remove();
     if (toLight) {
       if (prevTheme === null) root.removeAttribute("data-theme");
@@ -1979,6 +2007,22 @@ async function installCliLink() {
     alert(t(error));
   }
   refreshCliState();
+}
+
+// Desde el menú: enlaza en la primera carpeta posible si no hay comando, y
+// muestra el resultado en Preferencias (enlazado, ocupado o sin sitio).
+async function installCliFromMenu() {
+  let report = null;
+  try { report = await TAURI.core.invoke("cli_link_status"); } catch {}
+  if (report?.state === "missing" && report.candidates?.length) {
+    try {
+      await TAURI.core.invoke("install_cli_link", { dir: report.candidates[0] });
+    } catch (error) {
+      alert(t(error));
+    }
+  }
+  openPrefs("general");
+  cliStateEl?.scrollIntoView({ block: "center" });
 }
 
 async function removeCliLink() {

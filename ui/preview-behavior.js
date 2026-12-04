@@ -15,6 +15,26 @@ export function isInternalAnchor(href) {
   return Boolean(href?.trim().startsWith("#"));
 }
 
+export function localFileLink(href, documentPath) {
+  const raw = href?.trim();
+  if (!raw || raw.startsWith("#") || raw.startsWith("//")) return null;
+  const drivePath = /^[a-z]:[\\/]/i.test(raw);
+  if (!drivePath && /^[a-z][a-z0-9+.-]*:/i.test(raw) && !/^file:/i.test(raw)) return null;
+  try {
+    const base = documentPath
+      ? `file:///${documentPath.replace(/\\/g, "/").replace(/^\//, "").split("/").map(encodeURIComponent).join("/")}`
+      : raw.startsWith("/") ? "file:///" : undefined;
+    const url = new URL(drivePath ? `file:///${raw.replace(/\\/g, "/")}` : raw, base);
+    if (url.protocol !== "file:" || (url.hostname && url.hostname !== "localhost")) return null;
+    let path = decodeURIComponent(url.pathname);
+    if (/^\/[a-z]:\//i.test(path)) path = path.slice(1);
+    if (!/\.(md|markdown|wiki|wikitext|mw|txt)$/i.test(path)) return null;
+    return { path, fragment: decodeURIComponent(url.hash.slice(1)) };
+  } catch {
+    return null;
+  }
+}
+
 export function isEditablePreviewMode(mode) {
   return mode === "split" || mode === "rendered";
 }

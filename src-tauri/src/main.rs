@@ -428,16 +428,66 @@ struct WindowRegistry {
 fn create_editor_window(
     app: tauri::AppHandle,
     registry: tauri::State<WindowRegistry>,
+    path: Option<String>,
+    mode: Option<String>,
+    fragment: Option<String>,
 ) -> Result<String, String> {
+    let request = if let Some(path) = path {
+        let mode = mode
+            .filter(|value| value == "split" || value == "rendered")
+            .ok_or_else(|| "Modo de vista no válido".to_string())?;
+        let canonical = std::fs::canonicalize(&path).map_err(|e| e.to_string())?;
+        // Reutilizar al dueño conserva cambios sin guardar y evita dos escritores.
+        let owner = registry
+            .owners
+            .lock()
+            .unwrap()
+            .iter()
+            .find_map(|(open_path, owner)| {
+                (std::fs::canonicalize(open_path).ok().as_ref() == Some(&canonical)
+                    && app.get_webview_window(owner).is_some())
+                .then(|| (open_path.clone(), owner.clone()))
+            });
+        if let Some((path, owner)) = owner {
+            registry
+                .transfers
+                .lock()
+                .unwrap()
+                .entry(owner.clone())
+                .or_default()
+                .push(serde_json::json!({ "openPath": path, "mode": mode, "fragment": fragment }));
+            app.emit_to(&owner, "tab-transfer-available", ())
+                .map_err(|e| e.to_string())?;
+            focus_window(app, owner.clone())?;
+            return Ok(owner);
+        }
+        // Comprobar lectura antes de crear la ventana, para no dejar una vacía al fallar.
+        read_text_file(path.clone())?;
+        Some(serde_json::json!({ "openPath": path, "mode": mode, "fragment": fragment }))
+    } else {
+        None
+    };
     let id = registry.next_id.fetch_add(1, Ordering::SeqCst) + 1;
     let label = format!("editor-{id}");
-    tauri::WebviewWindowBuilder::new(&app, &label, tauri::WebviewUrl::App("index.html".into()))
-        .title("Luca")
-        .inner_size(960.0, 620.0)
-        // Sin esto Tauri acapara todo arrastre y las pestañas no se reordenan.
-        .disable_drag_drop_handler()
-        .build()
-        .map_err(|e| e.to_string())?;
+    // El arranque recoge la petición aunque todavía no haya registrado listeners.
+    if let Some(request) = request {
+        registry
+            .transfers
+            .lock()
+            .unwrap()
+            .insert(label.clone(), vec![request]);
+    }
+    if let Err(error) =
+        tauri::WebviewWindowBuilder::new(&app, &label, tauri::WebviewUrl::App("index.html".into()))
+            .title("Luca")
+            .inner_size(960.0, 620.0)
+            // Sin esto Tauri acapara todo arrastre y las pestañas no se reordenan.
+            .disable_drag_drop_handler()
+            .build()
+    {
+        registry.transfers.lock().unwrap().remove(&label);
+        return Err(error.to_string());
+    }
     Ok(label)
 }
 
@@ -634,11 +684,11 @@ fn take_new_document(state: tauri::State<Pending>) -> bool {
 // Aquí se imprime igual que wry, pero con márgenes reales. En otras plataformas
 // devuelve error y el frontend usa `window.print()`.
 #[tauri::command]
-fn print_with_margins(webview: tauri::Webview) -> Result<(), String> {
+fn print_with_margins(webview: tauri::Webview, filename: String) -> Result<(), String> {
     #[cfg(target_os = "macos")]
     {
         webview
-            .with_webview(|w| unsafe {
+            .with_webview(move |w| unsafe {
                 use objc2::runtime::{AnyObject, Sel};
                 use objc2::{class, msg_send};
                 let wk = w.inner() as *mut AnyObject;
@@ -650,6 +700,10 @@ fn print_with_margins(webview: tauri::Webview) -> Result<(), String> {
                 let _: () = msg_send![info, setLeftMargin: h];
                 let _: () = msg_send![info, setRightMargin: h];
                 let op: *mut AnyObject = msg_send![wk, printOperationWithPrintInfo: info];
+                let title: *mut AnyObject = msg_send![class!(NSString), alloc];
+                let title: *mut AnyObject = msg_send![title, initWithBytes: filename.as_ptr(), length: filename.len(), encoding: 4usize];
+                let _: () = msg_send![op, setJobTitle: title];
+                let _: () = msg_send![title, release];
                 let _: () = msg_send![op, setCanSpawnSeparateThread: true];
                 let window: *mut AnyObject = msg_send![wk, window];
                 let _: () = msg_send![op, runOperationModalForWindow: window, delegate: std::ptr::null_mut::<AnyObject>(), didRunSelector: None::<Sel>, contextInfo: std::ptr::null_mut::<std::ffi::c_void>()];
@@ -658,7 +712,7 @@ fn print_with_margins(webview: tauri::Webview) -> Result<(), String> {
     }
     #[cfg(not(target_os = "macos"))]
     {
-        let _ = webview;
+        let _ = (webview, filename);
         Err("err.print.unsupported".into())
     }
 }
@@ -797,10 +851,16 @@ fn build_menu(app: &tauri::AppHandle, labels: &MenuLabelMap) -> tauri::Result<()
         &lbl("app.check_updates", "Buscar actualizaciones…"),
         None,
     )?;
+    let install_cli = item(
+        "install_cli",
+        &lbl("app.install_cli", "Agregar luca a la línea de comandos…"),
+        None,
+    )?;
 
     let app_menu = SubmenuBuilder::new(app, "Luca")
         .item(&about)
         .item(&check_updates)
+        .item(&install_cli)
         .separator()
         .item(&prefs_mermaid)
         .separator()

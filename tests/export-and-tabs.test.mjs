@@ -1,12 +1,52 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { runInNewContext } from "node:vm";
 
 // En Windows el checkout entrega CRLF: se normaliza para que los patrones
 // que cruzan líneas no dependan del fin de línea del clon.
 const read = (name) => readFileSync(new URL(`../${name}`, import.meta.url), "utf8").replace(/\r\n/g, "\n");
 const app = read("ui/app.js");
 const main = read("src-tauri/src/main.rs");
+
+test("el PDF toma el nombre del documento y restaura el título, también en el fallback", async () => {
+  const start = app.indexOf("async function exportPdf() {");
+  const source = app.slice(start, app.indexOf("\n}\n", start) + 3);
+  for (const [path, expected] of [
+    ["/textos/Mi artículo.md", "Mi artículo.pdf"],
+    ["C:\\textos\\notas.final.wiki", "notas.final.pdf"],
+    ["/textos/README", "README.pdf"],
+    ["/textos/.notas", ".notas.pdf"],
+    [null, "Sin título.pdf"],
+  ]) {
+    for (const fallback of [false, true]) {
+      let printed = false;
+      const document = {
+        title: "Luca",
+        documentElement: { getAttribute: () => null },
+        createElement: () => ({ remove() {} }),
+        head: { append() {} },
+      };
+      const context = {
+        active: { path }, pdfBusy: false, document,
+        baseName: (p) => p ? p.split(/[\\/]/).pop() : "Sin título",
+        isCurrentDark: () => false, renderDoc: async () => {},
+        TAURI: { core: { invoke: async (command, { filename }) => {
+          assert.equal(command, "print_with_margins");
+          assert.equal(filename, expected);
+          assert.equal(document.title, expected);
+          if (fallback) throw new Error("unsupported");
+          printed = true;
+        } } },
+        window: { print() { assert.equal(document.title, expected); printed = true; } },
+      };
+      await runInNewContext(`${source}\nexportPdf()`, context);
+      assert.equal(printed, true);
+      assert.equal(document.title, "Luca");
+      assert.equal(context.pdfBusy, false);
+    }
+  }
+});
 
 // El menú nativo trae CmdOrCtrl+E, que en macOS es sólo ⌘E; el atajo del
 // frontend cubre además Ctrl+E, que CodeMirror se quedaba para fin de línea.

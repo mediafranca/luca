@@ -1,8 +1,70 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { runInNewContext } from "node:vm";
 
-import { externalWebUrl, isEditablePreviewMode, isInternalAnchor, scopeWikiCss } from "../ui/preview-behavior.js";
+import { externalWebUrl, isEditablePreviewMode, isInternalAnchor, localFileLink, scopeWikiCss } from "../ui/preview-behavior.js";
+
+test("resuelve archivos enlazados respecto al documento, con espacios y anclajes", () => {
+  for (const [href, base, path, fragment = ""] of [
+    ["../capítulos/otra%20página.md#secci%C3%B3n", "/libro/textos/inicio.md", "/libro/capítulos/otra página.md", "sección"],
+    ["./capitulo.wiki", "C:\\libro\\inicio.md", "C:/libro/capitulo.wiki"],
+    ["C:\\libro\\otro.mw", null, "C:/libro/otro.mw"],
+    ["file:///tmp/nota%23uno.txt", null, "/tmp/nota#uno.txt"],
+    ["/tmp/notas.markdown", null, "/tmp/notas.markdown"],
+  ]) assert.deepEqual(localFileLink(href, base), { path, fragment });
+});
+
+test("no trata enlaces web, esquemas ajenos, imágenes ni rutas sin base como documentos", () => {
+  for (const href of ["https://example.org/a.md", "//example.org/a.md", "javascript:alert(1)", "data:text/plain,a.md", "mailto:a@b.md", "file://servidor/a.md", "#nota", "imagen.png", "mal%XX.md"]) {
+    assert.equal(localFileLink(href, "/libro/inicio.md"), null, href);
+  }
+  assert.equal(localFileLink("capitulo.md", null), null);
+});
+
+test("pulsar un enlace local pide otra ventana con el modo de origen y no edita el bloque", async () => {
+  const app = readFileSync(new URL("../ui/app.js", import.meta.url), "utf8").replace(/\r\n/g, "\n");
+  const start = app.indexOf('previewsEl.addEventListener("click"');
+  const source = app.slice(start, app.indexOf("\nasync function toggleZen", start));
+  for (const mode of ["split", "rendered"]) {
+    let handler, invocation, prevented = false;
+    runInNewContext(source, {
+      previewsEl: { addEventListener: (_, fn) => { handler = fn; } },
+      active: { path: "/libro/inicio.md" },
+      document: { body: { dataset: { mode } } },
+      window: { location: { href: "tauri://localhost/" } },
+      externalWebUrl, isInternalAnchor, localFileLink,
+      TAURI: { core: { invoke: async (command, options) => { invocation = { command, ...options }; } } },
+      alert: (error) => { throw error; },
+    });
+    await handler({
+      target: { closest: () => ({ getAttribute: () => "capitulo.md#titulo" }) },
+      preventDefault() { prevented = true; }, stopPropagation() {},
+    });
+    assert.equal(prevented, true);
+    assert.deepEqual(JSON.parse(JSON.stringify(invocation)), {
+      command: "create_editor_window", path: "/libro/capitulo.md", mode, fragment: "titulo",
+    });
+  }
+});
+
+test("la ventana receptora abre el archivo, aplica el modo heredado y muestra el anclaje", async () => {
+  const app = readFileSync(new URL("../ui/app.js", import.meta.url), "utf8").replace(/\r\n/g, "\n");
+  const start = app.indexOf("async function receiveTransferredTabs()");
+  const source = app.slice(start, app.indexOf("\n}\n", start) + 3);
+  for (const mode of ["split", "rendered"]) {
+    const calls = [];
+    const doc = { previewEl: { querySelector: () => ({ scrollIntoView() { calls.push("anchor"); } }) } };
+    await runInNewContext(`${source}\nreceiveTransferredTabs()`, {
+      TAURI: { core: { invoke: async () => [{ openPath: "/libro/capitulo.md", mode, fragment: "titulo" }] } },
+      windowLabel: "editor-1", docs: [], CSS: { escape: (id) => id },
+      openPath: async (path) => { calls.push(path); return doc; },
+      applyMode: async (value) => { calls.push(value); await Promise.resolve(); calls.push("render"); },
+      alert: (error) => { throw error; },
+    });
+    assert.deepEqual(calls, ["/libro/capitulo.md", mode, "render", "anchor"]);
+  }
+});
 
 test("envía enlaces web absolutos al navegador del sistema", () => {
   assert.equal(externalWebUrl("https://mediafranca.net/luca"), "https://mediafranca.net/luca");

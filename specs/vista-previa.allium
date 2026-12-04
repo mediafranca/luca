@@ -67,6 +67,11 @@ surface Editor {
         -- cursor, selección o desplazamiento. El orden elegido se recuerda con
         -- la sesión y se restaura al volver a abrir (RestauracionDeSesion).
 
+    @guarantee PestanasSinDesborde
+        -- Los documentos se eligen mediante píldoras con botón de cierre. Al
+        -- faltar ancho pasan a nuevas filas y la activa queda resaltada. La
+        -- barra no ensancha el editor: el texto se centra en el ancho visible.
+
     @guarantee IdentidadDeLaObra
         -- Los menús, el diálogo Acerca de Luca y los instaladores presentan a
         -- Luca como una iniciativa de MediaFranca; el diálogo enlaza el sitio
@@ -185,6 +190,8 @@ surface VistaPrevia {
         -- En papel todo se imprime al 75 % del tamaño de pantalla y las
         -- tablas ocupan el ancho de la página sin truncarse, también con las
         -- CSS de la wiki.
+        -- El nombre sugerido es el del archivo actual con extensión .pdf; un
+        -- documento sin guardar usa el nombre de documento sin título.
 
     @guarantee DesplazamientoALaPar
         -- En la vista dividida, editor y vista previa se desplazan juntos en
@@ -212,6 +219,15 @@ surface VistaPrevia {
         -- abre en el navegador predeterminado del sistema y conserva el
         -- documento en su ventana. Los anclajes internos siguen navegando
         -- dentro de la vista previa.
+
+    @guarantee EnlacesLocalesHeredanVista
+        -- En dividido o renderizado, activar un enlace a un archivo Markdown,
+        -- Wikitext o de texto abre otra ventana de luca en el mismo modo. Las
+        -- rutas relativas parten de la carpeta del documento llamante. Si el
+        -- archivo ya está abierto, se activa en su ventana y recibe ese modo,
+        -- conservando los cambios sin guardar. Un enlace a un encabezado lo
+        -- muestra en la vista previa. Una lectura fallida se informa sin
+        -- reemplazar el documento de origen ni crear una ventana vacía.
 
     @guidance
         -- La vista previa es sólo una proyección: nunca es la fuente de verdad

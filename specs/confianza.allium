@@ -65,6 +65,9 @@ rule InstalarComando {
         -- apunte a este ejecutable.
 
     @guidance
+        -- El menú de Luca ofrece agregar el comando: si falta, usa la primera
+        -- carpeta disponible y muestra el resultado en Preferencias. Si ya
+        -- está instalado o hay un conflicto, muestra su estado sin reemplazarlo.
         -- Hace falta sólo donde el instalador no deja el comando: el .dmg de
         -- macOS y el AppImage. Los paquetes .deb y .rpm instalan el ejecutable
         -- en el PATH y el .msi añade su carpeta. El instalador NSIS tampoco lo

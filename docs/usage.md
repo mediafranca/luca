@@ -31,6 +31,9 @@ preview needs relative resources.
 
 ## Tabs and opening from other programs
 
+Open documents appear as navigation pills with a close button. They wrap onto
+new rows when the window is full, keeping the editor within the window width.
+
 Drag tabs to reorder them, or move the active tab with `Alt+Shift+←` and
 `Alt+Shift+→`. Text, pending changes, history, selection, cursor and scroll
 belong to each document and are kept when switching or moving a tab.
@@ -70,6 +73,13 @@ All Windows** moves every tab into the current window. The transfer keeps
 unsaved text, history, selection and multiple cursors, scroll, format and view
 mode. A path has a single owner: opening it from another window focuses the
 window that already holds it.
+
+Links to local Markdown, Wikitext and text files in the preview open in another
+Luca window, using the caller's split or rendered view. Relative links resolve
+against the current file's folder; links to headings scroll to that heading.
+If the file is already open, Luca activates it in its existing window and
+applies the caller's view mode, preserving unsaved changes. Web links open in
+the system browser, and links within the current document stay in that view.
 
 Closing the last tab of a window closes the window. On macOS the main window is
 only hidden and the app stays in the menu bar; on other systems the app quits

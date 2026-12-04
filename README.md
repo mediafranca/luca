@@ -429,6 +429,12 @@ Luca follows [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html).
 The compatibility contract and release rules are in
 [CONTRIBUTING.md](CONTRIBUTING.md#versioning). Versions below 1.0.0 are provisional.
 
+- **0.8.0:** open local Markdown, Wikitext and text links from the preview in
+  another Luca window, inheriting split or rendered mode. Already-open files
+  reuse their window and preserve unsaved changes. Document navigation uses
+  wrapping pills with close buttons, keeping the editor centred within the
+  window. PDF export suggests the current document's name with a `.pdf`
+  extension. Add the terminal command from the Luca menu.
 - **0.7.11:** closing any window confirms unsaved tabs; menu and tab-transfer
   events reach the intended window. Launching with a file restores the previous
   session before opening it, preserving drafts. Fix automatic format detection
