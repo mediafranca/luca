@@ -21,9 +21,24 @@ Each release carries:
   are signed with the updater key held in the `TAURI_SIGNING_PRIVATE_KEY`
   repository secret; the public half is in `src-tauri/tauri.conf.json`.
 
-The version lives in six files (`package.json`, `package-lock.json`,
-`src-tauri/Cargo.toml`, `src-tauri/Cargo.lock`, `src-tauri/tauri.conf.json`
-and the changelog in `README.md`). Bump them together before tagging.
+Keep the version in `package.json`, both root entries of `package-lock.json`,
+`src-tauri/Cargo.toml`, Luca's entry in `src-tauri/Cargo.lock`,
+`src-tauri/tauri.conf.json` and the latest release in
+`net.mediafranca.luca.metainfo.xml` in sync. Update the changelog in `README.md`
+and release notes before tagging. `npm test` checks the package versions and,
+in tag-triggered CI, their agreement with the tag.
+
+For an unsigned local packaging check, use:
+
+```sh
+cargo tauri build --config '{"bundle":{"createUpdaterArtifacts":false}}'
+```
+
+This only disables updater artifacts for that invocation. Public releases use
+the committed configuration and the CI secret. A pushed tag or a draft release
+does not mean publication succeeded: verify all build jobs and the publish job,
+then confirm that the release is public and `latest.json` names that version.
+If a build fails, fix it under a new version; do not replace the old tag.
 
 ## Homebrew (macOS)
 

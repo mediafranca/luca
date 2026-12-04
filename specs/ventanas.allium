@@ -26,6 +26,12 @@ rule TransferirDocumento {
     @guarantee RecuperacionAnteFallo
         -- Si el destino no acepta la transferencia, el origen conserva la
         -- pestaña y su estado íntegro.
+
+    @guarantee ArrastreEntreVentanas
+        -- Arrastrar una píldora a otra ventana de Luca mueve ese documento al
+        -- destino, aunque allí haya un documento con el mismo id local. El
+        -- origen entrega el estado editorial actual, no una copia del archivo
+        -- en disco. Soltar fuera de las ventanas crea una nueva ventana.
 }
 
 rule ReunirVentanas {

@@ -3,6 +3,9 @@
 Reproducible measurement of the development tree on 21 October 2026, before
 optimising how the preview loads:
 
+These are historical figures, not measurements of the current release or its
+VERA preview. The native timing and memory matrix below is still pending.
+
 | Distributed resource | Uncompressed size |
 | --- | ---: |
 | all of `ui/` | 15.4 MB |

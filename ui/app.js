@@ -17,6 +17,7 @@ import { DEFAULT_DESIGN_NAME, DESIGNS_KEY, TOKENS_KEY, diagnosticReport, migrate
   from "./settings-state.js";
 import { isDisposableBlank, transferableTab } from "./window-transfer.js";
 import { readVeraManifest, parseVeraPage, veraPreview } from "./vera-document.js";
+import { markdownRenderGroups } from "./markdown-blocks.js";
 
 try { migrateSettings(localStorage); } catch {}
 
@@ -331,20 +332,18 @@ function markdownBlocks(src) {
   const nl = (t) => (t.match(/\n/g) || []).length;
   const blocks = [];
   let pos = 0, line = 1;
-  for (const tok of marked.lexer(text)) {
-    // ponytail: marked omite los tokens `def`; indexOf recupera el hueco.
-    let at = text.indexOf(tok.raw, pos);
-    if (at < 0) at = pos;
+  for (const group of markdownRenderGroups(text, marked.lexer(text))) {
+    const at = group.from;
     line += nl(text.slice(pos, at));
-    if (tok.type !== "space") {
-      const src = tok.raw.replace(/\n+$/, "");   // sin las líneas en blanco que separan bloques
+    if (group.tokens.some((token) => token.type !== "space")) {
+      const src = group.raw.replace(/\n+$/, "");   // sin las líneas en blanco que separan bloques
       blocks.push({
-        html: DOMPurify.sanitize(marked.parser([tok]), PREVIEW_SANITIZE_OPTIONS),
+        html: DOMPurify.sanitize(marked.parser(group.tokens), PREVIEW_SANITIZE_OPTIONS),
         line, from: at, to: at + src.length,
       });
     }
-    line += nl(tok.raw);
-    pos = at + tok.raw.length;
+    line += nl(group.raw);
+    pos = group.to;
   }
   return blocks;
 }
@@ -676,6 +675,7 @@ function renderTabs() {
       draggedTabId = doc.id;
       e.dataTransfer.effectAllowed = "move";
       e.dataTransfer.setData("text/plain", String(doc.id));
+      e.dataTransfer.setData("application/x-luca-tab", JSON.stringify({ source: windowLabel, id: doc.id }));
       tab.classList.add("dragging");
     });
     tab.addEventListener("dragover", (e) => {
@@ -686,7 +686,9 @@ function renderTabs() {
     });
     tab.addEventListener("dragleave", () => tab.classList.remove("drop-target"));
     tab.addEventListener("drop", (e) => {
+      if (draggedTabId === null) return;
       e.preventDefault();
+      e.stopPropagation();
       const rect = tab.getBoundingClientRect();
       const placement = e.clientX >= rect.left + rect.width / 2 ? "after" : "before";
       reorderTab(draggedTabId, doc.id, placement);
@@ -708,6 +710,23 @@ function renderTabs() {
     return tab;
   }));
 }
+
+document.addEventListener("dragover", (event) => {
+  if (!TAURI || draggedTabId !== null || !event.dataTransfer?.types.includes("application/x-luca-tab")) return;
+  event.preventDefault();
+  event.dataTransfer.dropEffect = "move";
+});
+
+document.addEventListener("drop", async (event) => {
+  if (!TAURI || draggedTabId !== null || !event.dataTransfer?.types.includes("application/x-luca-tab")) return;
+  event.preventDefault();
+  event.stopPropagation();
+  try {
+    const { source, id } = JSON.parse(event.dataTransfer.getData("application/x-luca-tab"));
+    if (typeof source !== "string" || source === windowLabel) return;
+    await TAURI.event.emitTo(source, "move-tab-request", { id, target: windowLabel });
+  } catch (error) { alert(error); }
+});
 
 function replaceTabOrder(next) {
   docs.splice(0, docs.length, ...next);
@@ -891,11 +910,15 @@ async function closeDoc(doc, { force = false, release = true, replacement = true
 }
 
 async function moveTabToWindow(doc, target = null) {
-  if (!TAURI || !doc) return;
-  const targetLabel = target || await TAURI.core.invoke("create_editor_window");
-  await TAURI.core.invoke("transfer_tab", { target: targetLabel, payload: transferableTab(doc, document.body.dataset.mode) });
-  await closeDoc(doc, { force: true, release: false, replacement: false });
-  if (docs.length === 0) { newDoc(); closeEmptiedWindow(); }
+  if (!TAURI || !doc || !docs.includes(doc) || doc.movingWindow) return;
+  // El drop del destino y el dragend nativo pueden llegar juntos.
+  doc.movingWindow = true;
+  try {
+    const targetLabel = target || await TAURI.core.invoke("create_editor_window");
+    await TAURI.core.invoke("transfer_tab", { target: targetLabel, payload: transferableTab(doc, document.body.dataset.mode) });
+    await closeDoc(doc, { force: true, release: false, replacement: false });
+    if (docs.length === 0) { newDoc(); closeEmptiedWindow(); }
+  } finally { doc.movingWindow = false; }
 }
 
 function closeEmptiedWindow() {
@@ -913,16 +936,6 @@ async function receiveTransferredTabs() {
     await closeDoc(docs[0], { force: true, replacement: false });
   }
   for (const payload of incoming) {
-    if (payload.openPath) {
-      try {
-        const doc = await openPath(payload.openPath);
-        if (doc) {
-          await applyMode(payload.mode);
-          if (payload.fragment) doc.previewEl.querySelector(`[id="${CSS.escape(payload.fragment)}"]`)?.scrollIntoView({ block: "start" });
-        }
-      } catch (error) { alert(error); }
-      continue;
-    }
     const doc = makeDoc(payload.editorState?.doc || "", payload.path, payload.formatSelection || "auto", payload);
     if (payload.mode) applyMode(payload.mode);
     rememberRecent(payload.path);
@@ -1003,6 +1016,13 @@ if (TAURI) {
     else if (id === "gather_windows") TAURI.core.invoke("gather_windows", { target: windowLabel });
   });
   thisWindow.listen("tab-transfer-available", receiveTransferredTabs);
+  thisWindow.listen("move-tab-request", (event) => {
+    const { id, target } = event.payload;
+    const doc = docs.find((candidate) => candidate.id === id);
+    if (doc && typeof target === "string" && target !== windowLabel) {
+      moveTabToWindow(doc, target).catch((error) => alert(error));
+    }
+  });
   thisWindow.listen("gather-tabs", (event) => {
     const target = event.payload;
     Promise.all([...docs].map((doc) => moveTabToWindow(doc, target))).catch((error) => alert(error));
@@ -1397,7 +1417,13 @@ previewsEl.addEventListener("click", async (e) => {
     e.preventDefault();
     e.stopPropagation();
     const mode = document.body.dataset.mode;
-    try { await TAURI.core.invoke("create_editor_window", { path: file.path, mode, fragment: file.fragment }); }
+    try {
+      const doc = await openPath(file.path);
+      if (doc) {
+        await applyMode(mode);
+        if (file.fragment) doc.previewEl.querySelector(`[id="${CSS.escape(file.fragment)}"]`)?.scrollIntoView({ block: "start" });
+      }
+    }
     catch (error) { alert(error); }
     return;
   }

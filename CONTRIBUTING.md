@@ -10,21 +10,26 @@ is at [vera.mediafranca.net/luca](https://vera.mediafranca.net/luca/).
 
 ## Development environment
 
-You need [Rust](https://rustup.rs) (with the Tauri 2 CLI) and
-[Node.js](https://nodejs.org).
+You need [Rust](https://rustup.rs), the Tauri 2 CLI, Node.js 22 (used by CI)
+and the [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/) for
+your system. Install the CLI with `cargo install tauri-cli --version '^2'`.
 
 ```bash
 git clone https://github.com/mediafranca/luca
 cd luca
-npm install          # frontend dependencies (mermaid, codemirror, esbuild…)
+npm ci               # use the committed dependency versions
 cargo tauri dev      # runs the app; 'npm run vendor' runs first (beforeDevCommand)
 ```
 
 To package the native app for the current system:
 
 ```bash
-cargo tauri build
+cargo tauri build --config '{"bundle":{"createUpdaterArtifacts":false}}'
 ```
+
+This local override skips updater signatures; ordinary `cargo tauri build`
+requires `TAURI_SIGNING_PRIVATE_KEY`. Release CI holds that private key and
+produces the signed update artifacts. Do not add it to source control.
 
 ## Layout
 
@@ -52,6 +57,11 @@ Respect the contract with Vera that the spec records: Luca saves Markdown and
 Wikitext as they are (no injected metadata), preserves syntax it does not
 understand, never deletes the file, and a new opening never closes the ones
 already open.
+
+For VERA drafts, preserve the sibling manifest and literal source, including
+unknown syntax and the positional relationship to `stableBlockIds`. Luca never
+accepts edits into the graph. The pinned upstream grammar and acceptance
+planner are documented in [the VERA fixture](tests/fixtures/vera/README.md).
 
 ## Verification
 

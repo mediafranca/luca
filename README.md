@@ -8,15 +8,19 @@ Desktop Markdown and Wikitext editor
 
 </div>
 
-> **Documentación en español:** la documentación viva de Luca, más actual que
-> la de este repositorio, está en
+> **Spanish documentation:** Luca's living documentation is at
 > **[vera.mediafranca.net/luca](https://vera.mediafranca.net/luca/)**.
 
 Luca is a Markdown and Wikitext editor for macOS, Windows and Linux. It saves
 `.md`, `.markdown`, `.wiki`, `.wikitext`, `.mw` and `.txt` files without adding
-anything to them: no identifiers, no metadata, no normalisation. The text you
-write is the text stored on disk, byte for byte, with its original line
-endings.
+anything to them: no identifiers or metadata. Saving writes the document's
+source text, preserves its line-ending convention and keeps syntax Luca does
+not understand. The preview is never saved over the source.
+
+VERA drafts have a native editing mode, detected by a sibling `manifest.json`
+with `version: 1` and `target.kind: "page_markdown"`. The extension alone does
+not activate it. Luca edits the local draft; acceptance into the graph happens
+explicitly in VERA. See [VERA drafts](docs/usage.md#vera-drafts).
 
 It is made for writing long texts (chapters, reports, wiki pages, research
 notes) that are later published elsewhere. That is why the preview is a
@@ -58,16 +62,15 @@ gh attestation verify FILE --repo mediafranca/luca \
   --signer-workflow mediafranca/luca/.github/workflows/release.yml
 ```
 
-The macOS app carries an ad-hoc signature. If macOS says it cannot be opened,
-or Luca bounces in the Dock and never opens, remove the quarantine attribute in
-Terminal:
+The macOS app carries an ad-hoc signature and is not notarised by Apple.
+For a Gatekeeper quarantine block after installing the official release in
+`/Applications`, remove the quarantine attribute in Terminal:
 
 ```bash
 xattr -cr /Applications/Luca.app
 ```
 
-"Open Anyway" in System Settings is not enough: it allows the launch but does
-not remove the quarantine attribute.
+"Open Anyway" in System Settings does not remove the quarantine attribute.
 
 ## What it does
 
@@ -99,13 +102,19 @@ not remove the quarantine attribute.
 - Images, audio and video with paths relative to the open file.
 - Optional heading outline in a side panel.
 - PDF export, always on light paper even when the screen is dark.
+  The suggested filename uses the current document's name with `.pdf`.
+- Local file links open in another document tab, retaining split or rendered
+  view. Web links open in the default browser.
+- HTML containers such as `<div align="center">` keep their contents together,
+  including headings, images and paragraphs separated by blank lines.
 
 ### Organising work
 
-- Documents in tabs, each with its own editor, history, cursor and scroll.
+- Documents in wrapping navigation pills, each with a close button and its own
+  editor, history, cursor and scroll.
   Reopening a path activates the existing tab.
 - A single process with one or more windows. Tabs can be reordered, moved to a
-  new window and gathered back.
+  new window, dragged into another existing Luca window and gathered back.
 - Atomic saves (temporary file and rename) with a warning if another program
   changed the file since you opened it.
 - Restorable session: tabs, the active document and unsaved drafts, which keep
@@ -183,7 +192,8 @@ These guarantees steer every change. The verifiable detail lives in
   overwriting a file changed by another program.
 - **Local first.** Everything works offline except the Wikitext preview, which
   only contacts the wiki you configure, and the update check, which only runs
-  when you ask.
+  when you ask. Documents that embed HTTPS images also contact those hosts
+  when the preview displays them.
 - **Foreign content has no privileges.** HTML is sanitised, diagrams do not run
   code and a foreign `.md` file has no access to the app.
 
@@ -219,7 +229,8 @@ them in the [issue tracker](https://github.com/mediafranca/luca/issues).
 Luca is a [Tauri 2](https://v2.tauri.app) application: a native Rust process
 that manages windows, menus and files, and a framework-free HTML, CSS and
 JavaScript interface running in the system WebView (WebKit on macOS and Linux,
-WebView2 on Windows). That is why the installers weigh only a few megabytes.
+WebView2 on Windows). The app uses that system runtime instead of bundling a
+separate browser engine.
 
 ```mermaid
 flowchart LR
@@ -261,8 +272,9 @@ flowchart LR
   IO -.-> WIKI
 ```
 
-The text lives in CodeMirror. Everything else (preview, outline, session, tab
-title) is derived from it.
+The editable text lives in CodeMirror. VERA drafts also keep the literal source
+alongside it to preserve untouched mixed line endings. The preview, outline,
+session and tab title are derived from the document.
 
 ### Opening a file from the system
 
@@ -315,7 +327,8 @@ changed.
 ```mermaid
 flowchart LR
   T["Editor text"] --> L["marked.lexer<br/>top-level tokens"]
-  L --> H["Sanitised HTML per block<br/>+ source line and range"]
+  L --> G["Group open HTML containers<br/>across blank lines"]
+  G --> H["Sanitised HTML per group<br/>+ source line and range"]
   H --> R{"Same HTML as<br/>last render?"}
   R -- yes --> K["Node kept<br/>with its diagram and images"]
   R -- no --> P["Prepared off-DOM:<br/>local media, Mermaid, tables"]
@@ -327,6 +340,8 @@ flowchart LR
 Each rendered block carries the line and range of the text it came from. That
 mark feeds three things: synchronised scrolling, in-place editing (which
 replaces only that range of the document) and the table-editing button.
+VERA drafts use their manifest-aware block tree instead of this generic
+Markdown grouping, retaining properties and positional block identities.
 
 ### Source map
 
@@ -340,6 +355,9 @@ replaces only that range of the document) and the table-editing button.
 | `ui/markdown-table.js`, `ui/wikitext-table.js` | Reading and writing tables over one shared model. |
 | `ui/footnotes.js` | Footnote insertion and its marked extension. |
 | `ui/preview-behavior.js` | Links, anchors, wiki CSS and the scroll-in-step calculation. |
+| `ui/markdown-blocks.js` | Groups Markdown tokens within HTML containers for complete sanitisation and source mapping. |
+| `ui/vera-document.js`, `ui/vera-editor-keys.js` | VERA manifest detection, literal-source preservation, block tree, properties and editing keys. |
+| `ui/window-transfer.js` | Document state carried between windows, including unsaved drafts and VERA manifests. |
 | `ui/session-state.js`, `ui/settings-state.js` | Restorable session, recent files, designs and settings migration. |
 | `ui/i18n.js` | Interface catalogue (es/en). The app's only source of text, native menu included. |
 | `ui/index.html` | DOM, styles, design tokens, local fonts, modes, zen and print. |
@@ -354,15 +372,19 @@ Requires [Rust](https://rustup.rs), the Tauri 2 CLI and
 [Node.js](https://nodejs.org).
 
 ```bash
-npm install
+npm ci
 cargo tauri dev      # development
-cargo tauri build    # local installers
+cargo tauri build --config '{"bundle":{"createUpdaterArtifacts":false}}'
 ```
 
 Tauri's hooks run `npm run vendor`, which always rebuilds `ui/vendor/` (not
-versioned).
+versioned). The local build disables updater artifacts because the signing
+private key belongs to release CI. See [distribution](docs/distribution.md)
+for signed releases and [contributing](CONTRIBUTING.md#development-environment)
+for prerequisites.
 
-Checks, in the order CI runs them:
+Verification commands (CI runs the Node checks, Rust formatting and compilation
+on all three platforms):
 
 ```sh
 npm ci
@@ -417,8 +439,8 @@ Questions left open in the specs, waiting for a concrete need:
 - A rendered preview when pressing Space in each system's file browser (Quick
   Look on macOS, Preview Handler on Windows, Sushi on Linux).
 - `luca --wait <path>`, so another tool knows when the document was closed.
-- A richer protocol with Vera (deep link or RPC), only if needed; today the
-  integration is file associations.
+- A direct handoff protocol with VERA (deep link or RPC), only if needed;
+  today the native integration edits a local draft and its sibling manifest.
 - In block editing: where the cursor lands when a block is selected, and
   whether Enter at the end of a paragraph creates a new block or a line break
   inside the same one.
@@ -429,7 +451,7 @@ Luca follows [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html).
 The compatibility contract and release rules are in
 [CONTRIBUTING.md](CONTRIBUTING.md#versioning). Versions below 1.0.0 are provisional.
 
-- **0.9.1:** native VERA draft editing, detected from a sibling version-1
+- **0.9.2:** native VERA draft editing, detected from a sibling version-1
   `manifest.json` for `page_markdown`, regardless of the file extension. Preview
   page and block properties and the ordered tree with VERA-style threading.
   Edit literal source without automatic list or indentation rewrites; preserve
@@ -437,8 +459,13 @@ The compatibility contract and release rules are in
   block IDs. Saving only updates the local draft; acceptance and new identities
   remain in VERA. Save As creates an unlinked copy. Compatibility tests run
   against VERA PR #295's acceptance planner, including new parent and child blocks.
-  Accept Windows line endings in the compatibility test harness. Version 0.9.0
-  was not published because that harness assumed Unix line endings.
+  Keep HTML containers intact across blank lines, including centred content.
+  Local file links now open in another tab of the same window, preserving the
+  caller's view mode. Accept document pills dropped into existing windows,
+  reduce the gap above the toolbar, and update the repository documentation.
+  Accept Windows line endings in the test harness. Versions 0.9.0 and 0.9.1
+  were not published: 0.9.0 failed a Windows test; 0.9.1 was cancelled to
+  include these corrections.
 - **0.8.0:** open local Markdown, Wikitext and text links from the preview in
   another Luca window, inheriting split or rendered mode. Already-open files
   reuse their window and preserve unsaved changes. Document navigation uses

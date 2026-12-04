@@ -6,9 +6,11 @@ sends no documents to MediaFranca.
 
 ## When it uses the network
 
-- The Markdown and Mermaid preview, the fonts and the interface resources ship
-  with the application and work offline. There is no CDN fallback.
-- The Wikitext preview is the only content feature that uses the network. When
+- The Markdown and Mermaid renderers, the fonts and the interface resources ship
+  with the application and work offline. There is no CDN fallback. Images with
+  explicit HTTPS URLs can still contact their hosts when displayed; use local
+  media for an offline document.
+- The Wikitext preview sends document content over the network. When
   it runs, Luca sends the text and a context title over HTTPS to the MediaWiki
   API chosen in Preferences. The interface shows the wiki, and whether the
   preview is updating, current, cached or failed. Source editing stays
@@ -19,8 +21,11 @@ sends no documents to MediaFranca.
 - **Check for Updates…** contacts GitHub only when you choose it. It downloads
   the release manifest and, if you accept, the installer, which is installed
   only if it carries a valid signature from Luca's updater key.
-- Links open explicitly in the default browser; they never replace Luca's
-  interface.
+- Web links open explicitly in the default browser. Links to supported local
+  documents open in Luca, without uploading those files.
+- Native VERA editing reads the local source and sibling `manifest.json`.
+  Saving updates only the working source. Luca makes no requests to VERA and
+  never writes into its graph; acceptance is a separate action in VERA.
 - Relative media are authorised one by one and only for known media
   extensions; the local protocol exposes no global scope. The CSP keeps
   `style-src 'unsafe-inline'` because the interface and the design tokens

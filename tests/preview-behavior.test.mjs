@@ -22,19 +22,22 @@ test("no trata enlaces web, esquemas ajenos, imágenes ni rutas sin base como do
   assert.equal(localFileLink("capitulo.md", null), null);
 });
 
-test("pulsar un enlace local pide otra ventana con el modo de origen y no edita el bloque", async () => {
+test("un enlace local abre una pestaña, conserva split o preview y muestra el anclaje", async () => {
   const app = readFileSync(new URL("../ui/app.js", import.meta.url), "utf8").replace(/\r\n/g, "\n");
   const start = app.indexOf('previewsEl.addEventListener("click"');
   const source = app.slice(start, app.indexOf("\nasync function toggleZen", start));
   for (const mode of ["split", "rendered"]) {
-    let handler, invocation, prevented = false;
+    let handler, prevented = false;
+    const calls = [];
+    const doc = { previewEl: { querySelector: () => ({ scrollIntoView() { calls.push("anchor"); } }) } };
     runInNewContext(source, {
       previewsEl: { addEventListener: (_, fn) => { handler = fn; } },
       active: { path: "/libro/inicio.md" },
-      document: { body: { dataset: { mode } } },
+      document: { body: { dataset: { mode } } }, CSS: { escape: (id) => id },
       window: { location: { href: "tauri://localhost/" } },
-      externalWebUrl, isInternalAnchor, localFileLink,
-      TAURI: { core: { invoke: async (command, options) => { invocation = { command, ...options }; } } },
+      externalWebUrl, isInternalAnchor, localFileLink, TAURI: {},
+      openPath: async (path) => { calls.push(path); return doc; },
+      applyMode: async (value) => { calls.push(value); await Promise.resolve(); calls.push("render"); },
       alert: (error) => { throw error; },
     });
     await handler({
@@ -42,28 +45,24 @@ test("pulsar un enlace local pide otra ventana con el modo de origen y no edita 
       preventDefault() { prevented = true; }, stopPropagation() {},
     });
     assert.equal(prevented, true);
-    assert.deepEqual(JSON.parse(JSON.stringify(invocation)), {
-      command: "create_editor_window", path: "/libro/capitulo.md", mode, fragment: "titulo",
-    });
+    assert.deepEqual(calls, ["/libro/capitulo.md", mode, "render", "anchor"]);
   }
 });
 
-test("la ventana receptora abre el archivo, aplica el modo heredado y muestra el anclaje", async () => {
+test("reabrir un archivo enlazado ya abierto activa su pestaña sin duplicar ni releer", async () => {
   const app = readFileSync(new URL("../ui/app.js", import.meta.url), "utf8").replace(/\r\n/g, "\n");
-  const start = app.indexOf("async function receiveTransferredTabs()");
+  const start = app.indexOf("async function openPath(");
   const source = app.slice(start, app.indexOf("\n}\n", start) + 3);
-  for (const mode of ["split", "rendered"]) {
-    const calls = [];
-    const doc = { previewEl: { querySelector: () => ({ scrollIntoView() { calls.push("anchor"); } }) } };
-    await runInNewContext(`${source}\nreceiveTransferredTabs()`, {
-      TAURI: { core: { invoke: async () => [{ openPath: "/libro/capitulo.md", mode, fragment: "titulo" }] } },
-      windowLabel: "editor-1", docs: [], CSS: { escape: (id) => id },
-      openPath: async (path) => { calls.push(path); return doc; },
-      applyMode: async (value) => { calls.push(value); await Promise.resolve(); calls.push("render"); },
-      alert: (error) => { throw error; },
-    });
-    assert.deepEqual(calls, ["/libro/capitulo.md", mode, "render", "anchor"]);
-  }
+  const existing = { path: "/libro/capitulo.md", dirty: true };
+  let activated;
+  const result = await runInNewContext(`${source}\nopenPath('/libro/capitulo.md')`, {
+    findByPath: (path) => path === existing.path ? existing : null,
+    activate: (doc) => { activated = doc; },
+    TAURI: { core: { invoke() { throw new Error("no debe abrir ventana ni leer el disco"); } } },
+  });
+  assert.equal(result, existing);
+  assert.equal(activated, existing);
+  assert.equal(existing.dirty, true);
 });
 
 test("envía enlaces web absolutos al navegador del sistema", () => {

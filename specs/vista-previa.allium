@@ -222,12 +222,20 @@ surface VistaPrevia {
 
     @guarantee EnlacesLocalesHeredanVista
         -- En dividido o renderizado, activar un enlace a un archivo Markdown,
-        -- Wikitext o de texto abre otra ventana de luca en el mismo modo. Las
+        -- Wikitext o de texto abre otra pestaña de la misma ventana y conserva
+        -- su modo. Las
         -- rutas relativas parten de la carpeta del documento llamante. Si el
-        -- archivo ya está abierto, se activa en su ventana y recibe ese modo,
+        -- archivo ya está abierto, se activa su pestaña existente,
         -- conservando los cambios sin guardar. Un enlace a un encabezado lo
         -- muestra en la vista previa. Una lectura fallida se informa sin
-        -- reemplazar el documento de origen ni crear una ventana vacía.
+        -- reemplazar el documento de origen ni crear una ventana vacía. Si ya
+        -- pertenece a otra ventana, conserva su dueño único.
+
+    @guarantee ContenedoresHtmlCompletos
+        -- Los contenedores HTML explícitos conservan juntos apertura, contenido
+        -- y cierre aunque haya líneas vacías. align=center se aplica al
+        -- contenido envuelto. El conjunto se sanea sin habilitar scripts,
+        -- manejadores de eventos ni estilos prohibidos.
 
     @guidance
         -- La vista previa es sólo una proyección: nunca es la fuente de verdad

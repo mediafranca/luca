@@ -17,7 +17,7 @@ change ordinary markup, and Luca adds no metadata of its own when saving.
 | Preferences | `⌘,` | `Ctrl+,` |
 
 Opening a file creates a tab. If the same path is already open, Luca activates
-that tab instead of duplicating it. There is always at least one document open.
+that tab instead of duplicating it. A new window starts with an empty document.
 Closing a tab with unsaved changes asks for confirmation first, and so does
 closing a window: each of its unsaved tabs is confirmed in turn.
 
@@ -68,17 +68,18 @@ one-second pause, and immediately when the window loses focus or closes.
 ### Several windows
 
 `⌘⇧N` / `Ctrl+Shift+N` creates a window. **Window ▸ Move Tab to New Window**
-(`⌘⇧M` / `Ctrl+Shift+M`) and dragging a tab out of the bar detach it; **Gather
-All Windows** moves every tab into the current window. The transfer keeps
+(`⌘⇧M` / `Ctrl+Shift+M`) detaches it. Drag a document pill into another Luca
+window to move it there, or drop it outside Luca's windows to create a new one.
+**Gather All Windows** moves every tab into the current window. The transfer keeps
 unsaved text, history, selection and multiple cursors, scroll, format and view
-mode. A path has a single owner: opening it from another window focuses the
-window that already holds it.
+mode and VERA draft context. A path has a single owner: opening it from another
+window focuses the window that already holds it.
 
 Links to local Markdown, Wikitext and text files in the preview open in another
-Luca window, using the caller's split or rendered view. Relative links resolve
-against the current file's folder; links to headings scroll to that heading.
-If the file is already open, Luca activates it in its existing window and
-applies the caller's view mode, preserving unsaved changes. Web links open in
+tab of the same Luca window, preserving split or rendered view. Relative links
+resolve against the current file's folder; links to headings scroll there.
+If the file is already open, Luca activates its existing tab, preserving unsaved
+changes. A file owned by another window focuses that window. Web links open in
 the system browser, and links within the current document stay in that view.
 
 Closing the last tab of a window closes the window. On macOS the main window is
@@ -100,6 +101,11 @@ document. The preview never replaces the file or is saved over it.
 
 In split view, editor and preview scroll together in both directions, matched
 by the source line of each block.
+
+HTML containers such as `<div align="center">` retain their contents across
+blank lines, including Markdown headings, paragraphs and images. The complete
+container is sanitised together; scripts, event handlers and forbidden styles
+remain disabled.
 
 ## Document format
 
@@ -252,6 +258,18 @@ fenced blocks are shown as code.
 `http` and `https` links in the preview and in **About Luca** open in the
 default browser. `#section` fragments navigate within the current document.
 Luca never uses its window as a web browser.
+
+Local file links follow the rules under [Several windows](#several-windows):
+they open in another tab and retain the caller's split or rendered view.
+
+## PDF export
+
+**Export PDF** (`⌘E` / `Ctrl+E`) renders the current document with a light
+palette for paper, then restores the screen theme. The suggested PDF filename
+uses the document's basename with `.pdf`; an untitled document uses the
+translated untitled name. The system print dialog controls the final location
+and filename. On systems that use the WebView print fallback, naming depends
+on that system's print dialog.
 
 ## Appearance and preferences
 

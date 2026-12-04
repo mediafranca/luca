@@ -17,7 +17,7 @@
 
   <description>
     <p>
-      Luca is a focused, open-source desktop editor for Markdown and Wikitext. Documents remain ordinary local text files that can be opened, moved, versioned and edited with other tools: Luca saves them byte for byte, without adding metadata or changing their syntax.
+      Luca is a focused, open-source desktop editor for Markdown and Wikitext. Documents remain ordinary local text files that can be opened, moved, versioned and edited with other tools: Luca saves their source without adding metadata. Native VERA draft editing preserves properties and the block tree; acceptance into VERA remains explicit.
     </p>
     <p>
       Switch between source, split and rendered views, edit tables visually and preview Mermaid diagrams offline. Wikitext documents are highlighted and can be previewed through a configurable MediaWiki server. Network access is optional and limited to features that explicitly require it, such as the MediaWiki preview and checking for updates.
@@ -51,7 +51,7 @@
   <content_rating type="oars-1.1"/>
 
   <releases>
-    <release version="0.9.1" date="2026-12-04"/>
+    <release version="0.9.2" date="2026-12-04"/>
     <release version="0.8.0" date="2026-12-04"/>
     <release version="0.7.11" date="2026-11-29"/>
     <release version="0.7.8" date="2026-11-29"/>

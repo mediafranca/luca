@@ -1,8 +1,9 @@
 # Dependencies and licences
 
 Luca is distributed under the EUPL 1.2. It also incorporates third-party
-dependencies with their own licences. The full notices shipped with each
-package are kept in the distributions built from `node_modules` and Cargo.
+dependencies with their own licences. Dependency source and licence information
+is available through the committed npm and Cargo lockfiles and the corresponding
+packages. Bundled font licences are kept in `ui/fonts/`.
 
 ## VERA compatibility tests
 
@@ -13,6 +14,11 @@ is not included in Luca's application bundle; it verifies round-trip
 compatibility with VERA PR #295. Luca's runtime only edits the local draft.
 
 ## Wikitext highlighting
+
+The audit results below are historical observations from 21 October 2026.
+They do not certify the current dependency tree. To refresh them, run
+`npm audit --omit=dev` and `cargo audit --file src-tauri/Cargo.lock` and review
+which reported dependencies actually reach the application bundle.
 
 `@bhsd/codemirror-wikitext` adapts the Wikitext mode of MediaWiki's CodeMirror
 extension for standalone use with CodeMirror 6. Both are published under
@@ -25,19 +31,19 @@ Luca only uses the local highlighting grammar; it does not enable the
 extensions that rely on a CDN, remote linting or web navigation.
 
 The `npm audit --omit=dev` review of `0.12.1` (21 October 2026) reports
-high-severity transitive advisories in `braces`, inside the lint tooling that
-ships with the package. That tooling does not reach `ui/`; the build only
-imports `mediawikiLanguage`. No fix is published short of replacing the
-dependency, so the advisory is reviewed on every release.
+high-severity transitive advisories in `braces`, inside the package's lint
+tooling. The build only imports `mediawikiLanguage`; the lint tooling is not
+part of that import. At the time of the review, no compatible fix had been
+identified without replacing the dependency.
 
 ## Mermaid and KaTeX
 
-The same audit reports a low-severity prototype-pollution advisory in KaTeX, a
-transitive dependency of the ELK adapter. npm's suggested fix downgrades
-`@mermaid-js/layout-elk` to an incompatible version and is not applied
-automatically. Luca configures Mermaid in strict mode with sanitised content
-and no active HTML, and keeps the advisory open until the compatible chain
-publishes an update.
+The same historical audit reported a low-severity prototype-pollution advisory
+in KaTeX, a transitive dependency of the ELK adapter. npm's suggested fix at
+that time downgraded `@mermaid-js/layout-elk` to an incompatible version and
+was not applied. Luca configures Mermaid in strict mode with sanitised content
+and no active HTML. Check a fresh audit before drawing conclusions about the
+current advisory status.
 
 ## Rust and system dependencies
 

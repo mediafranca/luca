@@ -428,66 +428,16 @@ struct WindowRegistry {
 fn create_editor_window(
     app: tauri::AppHandle,
     registry: tauri::State<WindowRegistry>,
-    path: Option<String>,
-    mode: Option<String>,
-    fragment: Option<String>,
 ) -> Result<String, String> {
-    let request = if let Some(path) = path {
-        let mode = mode
-            .filter(|value| value == "split" || value == "rendered")
-            .ok_or_else(|| "Modo de vista no válido".to_string())?;
-        let canonical = std::fs::canonicalize(&path).map_err(|e| e.to_string())?;
-        // Reutilizar al dueño conserva cambios sin guardar y evita dos escritores.
-        let owner = registry
-            .owners
-            .lock()
-            .unwrap()
-            .iter()
-            .find_map(|(open_path, owner)| {
-                (std::fs::canonicalize(open_path).ok().as_ref() == Some(&canonical)
-                    && app.get_webview_window(owner).is_some())
-                .then(|| (open_path.clone(), owner.clone()))
-            });
-        if let Some((path, owner)) = owner {
-            registry
-                .transfers
-                .lock()
-                .unwrap()
-                .entry(owner.clone())
-                .or_default()
-                .push(serde_json::json!({ "openPath": path, "mode": mode, "fragment": fragment }));
-            app.emit_to(&owner, "tab-transfer-available", ())
-                .map_err(|e| e.to_string())?;
-            focus_window(app, owner.clone())?;
-            return Ok(owner);
-        }
-        // Comprobar lectura antes de crear la ventana, para no dejar una vacía al fallar.
-        read_text_file(path.clone())?;
-        Some(serde_json::json!({ "openPath": path, "mode": mode, "fragment": fragment }))
-    } else {
-        None
-    };
     let id = registry.next_id.fetch_add(1, Ordering::SeqCst) + 1;
     let label = format!("editor-{id}");
-    // El arranque recoge la petición aunque todavía no haya registrado listeners.
-    if let Some(request) = request {
-        registry
-            .transfers
-            .lock()
-            .unwrap()
-            .insert(label.clone(), vec![request]);
-    }
-    if let Err(error) =
-        tauri::WebviewWindowBuilder::new(&app, &label, tauri::WebviewUrl::App("index.html".into()))
-            .title("Luca")
-            .inner_size(960.0, 620.0)
-            // Sin esto Tauri acapara todo arrastre y las pestañas no se reordenan.
-            .disable_drag_drop_handler()
-            .build()
-    {
-        registry.transfers.lock().unwrap().remove(&label);
-        return Err(error.to_string());
-    }
+    tauri::WebviewWindowBuilder::new(&app, &label, tauri::WebviewUrl::App("index.html".into()))
+        .title("Luca")
+        .inner_size(960.0, 620.0)
+        // Sin esto Tauri acapara todo arrastre y las pestañas no se reordenan.
+        .disable_drag_drop_handler()
+        .build()
+        .map_err(|e| e.to_string())?;
     Ok(label)
 }
 
