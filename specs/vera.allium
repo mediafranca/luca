@@ -64,6 +64,32 @@ surface LanzamientoVera {
         -- luca preserva verbatim lo que no interpreta —incluido YAML o líneas
         -- clave:: valor que escriba el usuario— y no inyecta metadatos ni
         -- identidades de Vera en el Markdown.
+
+    @guarantee ModoNativoPorManifiesto
+        -- La presencia de un manifest.json hermano con version 1 y target.kind
+        -- page_markdown activa el modo VERA, cualquiera sea la extensión de la
+        -- fuente. Un .vera sin ese manifiesto sigue siendo Markdown ordinario.
+        -- El manifiesto se lee pero nunca se modifica ni se copia al guardar.
+
+    @guarantee ArbolYPropiedadesSinReescritura
+        -- La vista previa muestra propiedades clave:: valor y el árbol ordenado
+        -- de bloques con el threading de VERA: tallos y codos entre padres,
+        -- hijos y hermanos, sin persistir el dibujo. Se edita su fuente literal,
+        -- también al abrir un bloque
+        -- desde la vista previa. Leer, mostrar y guardar no regeneran Markdown:
+        -- conservan cantidad, orden, profundidad, propiedades, tabuladores,
+        -- continuaciones, sintaxis desconocida y la correspondencia posicional
+        -- con stableBlockIds. Enter y Tab no reformatean automáticamente listas.
+
+    @guarantee CrearBloquesNoAsignaIdentidades
+        -- El Autor puede escribir bloques nuevos. Luca guarda esas líneas sin
+        -- inventar IDs ni alterar los ya existentes en el manifiesto. El
+        -- conciliador de VERA decide su alineación y crea las identidades al
+        -- aceptar explícitamente. Las divergencias no se ocultan en Luca.
+
+    @guarantee GuardarComoNoRetargetea
+        -- Guardar como crea una copia libre y desvinculada: no modifica el
+        -- objetivo, el borrador original ni el manifiesto de la sesión.
 }
 
 ------------------------------------------------------------

@@ -16,6 +16,7 @@ import { detectedLineEnding, documentHeadings } from "./document-outline.js";
 import { DEFAULT_DESIGN_NAME, DESIGNS_KEY, TOKENS_KEY, diagnosticReport, migrateSettings, uniqueDesignName }
   from "./settings-state.js";
 import { isDisposableBlank, transferableTab } from "./window-transfer.js";
+import { readVeraManifest, parseVeraPage, veraPreview } from "./vera-document.js";
 
 try { migrateSettings(localStorage); } catch {}
 
@@ -288,6 +289,14 @@ function getDocDir(doc) {
   return lastSlash !== -1 ? p.slice(0, lastSlash) : null;
 }
 
+async function loadVeraManifest(path) {
+  if (!TAURI || !path || baseName(path) === "manifest.json") return null;
+  const dir = getDocDir({ path });
+  if (dir === null) return null;
+  try { return readVeraManifest(await TAURI.core.invoke("read_file", { path: `${dir}/manifest.json` })); }
+  catch { return null; } // Ordinary documents usually have no sibling manifest.
+}
+
 function resolveDocPath(baseDir, relPath) {
   if (!baseDir || !relPath) return relPath;
   const trimmed = relPath.trim();
@@ -555,6 +564,17 @@ async function renderDoc(doc, force = false) {
   // sus diagramas e imágenes ya resueltos). Sólo los nuevos se preparan, fuera
   // del DOM: mientras Mermaid dibuja, la vista sigue mostrando lo anterior.
   const docDir = getDocDir(doc);
+  if (doc.veraManifest) {
+    const page = parseVeraPage(source);
+    const host = veraPreview(page, (text) => DOMPurify.sanitize(marked.parse(text), PREVIEW_SANITIZE_OPTIONS));
+    if (!(await prepareBlock(doc, host, docDir, renderVersion))) return;
+    // The generic table editor rewrites Markdown; VERA edits its literal source.
+    for (const button of host.querySelectorAll(".preview-edit-table")) button.remove();
+    doc.previewEl.replaceChildren(host);
+    doc.renderCache = null;
+    syncPreview(doc);
+    return;
+  }
   const context = `${docDir}|${previewEpoch}|${document.documentElement.lang}`;
   const reuse = new Map();
   if (doc.renderCache?.context === context) {
@@ -745,7 +765,8 @@ function makeDoc(initialDoc, path, selection = null, restored = {}) {
     wikiCache: null,
     lineEnding: restored.lineEnding || detectedLineEnding(initialDoc),
     formatSelection,
-    format: interpretedFormat(path, formatSelection, fallback),
+    veraManifest: restored.veraManifest ?? null,
+    format: restored.veraManifest ? "vera" : interpretedFormat(path, formatSelection, fallback),
   };
 
   editorEl.id = `editor-${doc.id}`;
@@ -789,7 +810,7 @@ async function openPath(path) {
     const content = await TAURI.core.invoke("read_file", { path });
     // La pestaña vacía que deja cerrar la última no sobrevive a una apertura.
     const blank = docs.length === 1 && isDisposableBlank(docs[0]) ? docs[0] : null;
-    const doc = makeDoc(content, path);
+    const doc = makeDoc(content, path, null, { veraManifest: await loadVeraManifest(path) });
     if (blank) await closeDoc(blank, { force: true, replacement: false });
     doc.lastMtime = await TAURI.core.invoke("stat", { path });
     rememberRecent(path);
@@ -801,7 +822,7 @@ async function openPath(path) {
 }
 
 async function openFile() {
-  const path = await TAURI.dialog.open({ filters: [{ name: t("dialog.filter.markup"), extensions: ["md", "markdown", "wiki", "wikitext", "mw", "txt"] }] });
+  const path = await TAURI.dialog.open({ filters: [{ name: t("dialog.filter.markup"), extensions: ["md", "markdown", "wiki", "wikitext", "mw", "txt", "vera"] }] });
   if (typeof path === "string") await openPath(path);
 }
 
@@ -811,7 +832,7 @@ async function saveDoc(doc, forceDialog = false) {
   const isNew = forceDialog || !path;
   if (isNew) {
     const ext = { wikitext: "wiki", text: "txt" }[doc.format] ?? "md";
-    path = await TAURI.dialog.save({ defaultPath: doc.path ?? `${t("dialog.untitled_file")}.${ext}`, filters: [{ name: t("dialog.filter.markup"), extensions: ["md", "markdown", "wiki", "wikitext", "mw", "txt"] }] });
+    path = await TAURI.dialog.save({ defaultPath: doc.path ?? `${t("dialog.untitled_file")}.${ext}`, filters: [{ name: t("dialog.filter.markup"), extensions: ["md", "markdown", "wiki", "wikitext", "mw", "txt", "vera"] }] });
     if (!path) return;
   } else {
     // ¿cambió fuera de luca (p.ej. Vera) desde que lo leímos? No pisar en silencio.
@@ -833,11 +854,13 @@ async function saveDoc(doc, forceDialog = false) {
     throw error;
   }
   doc.path = path; doc.dirty = false;
+  // Save As is a free copy; never copy or retarget VERA's session manifest.
+  if (path !== previousPath) doc.veraManifest = null;
   if (claimsNewPath && previousPath) {
     TAURI.core.invoke("release_document", { path: previousPath, windowLabel }).catch(() => {});
   }
-  if (doc.formatSelection === "auto") {
-    doc.format = interpretedFormat(path, "auto");
+  if (doc.formatSelection === "auto" || doc.format === "vera") {
+    doc.format = doc.veraManifest ? "vera" : interpretedFormat(path, doc.formatSelection);
     doc.ed.setFormat(doc.format);
   }
   rememberFormatSelection(doc);
@@ -1094,7 +1117,11 @@ wikiStatusEl?.addEventListener("click", () => openPrefs("wiki"));
 function updateOutline(doc) {
   const list = outlineEl?.querySelector("ul");
   if (!list || outlineEl.hidden || !doc || doc !== active) return;
-  const headings = documentHeadings(doc.ed.getDoc(), doc.format);
+  const headings = doc.veraManifest
+    ? parseVeraPage(doc.ed.getDoc()).blocks.map((block) => ({
+      label: block.lines[0].content, level: block.depth + 1, offset: block.from,
+    }))
+    : documentHeadings(doc.ed.getDoc(), doc.format);
   list.replaceChildren(...headings.map((heading) => {
     const item = document.createElement("li");
     const button = document.createElement("button");
@@ -1135,19 +1162,22 @@ try { setOutline(localStorage.getItem(OUTLINE_KEY) === "on"); } catch { setOutli
 
 function updateFormatControls(doc) {
   if (!doc || !formatSelect) return;
-  formatSelect.value = doc.formatSelection;
-  formatWarning.hidden = !extensionMismatch(doc.path, doc.formatSelection);
+  formatSelect.querySelector('[value="vera"]').hidden = !doc.veraManifest;
+  formatSelect.disabled = Boolean(doc.veraManifest);
+  formatSelect.value = doc.veraManifest ? "vera" : doc.formatSelection;
+  formatWarning.hidden = Boolean(doc.veraManifest) || !extensionMismatch(doc.path, doc.formatSelection);
   formatWarning.title = formatWarning.hidden ? "" : t("status.format.warning.detail");
   // La barra no se oculta en Wikitext: adapta su marcado al formato del documento.
   // El texto plano no tiene marcado que insertar.
-  if (editorToolbar) { editorToolbar.hidden = doc.format === "text"; editorToolbar.refresh?.(doc.format); }
+  if (editorToolbar) { editorToolbar.hidden = doc.format === "text" || Boolean(doc.veraManifest); editorToolbar.refresh?.(doc.format); }
+  document.getElementById("veraDraftStatus").hidden = !doc.veraManifest;
   document.body.dataset.format = doc.format;
   updateWikiStatus(doc);
   updateOutline(doc);
 }
 
 formatSelect?.addEventListener("change", () => {
-  if (!active) return;
+  if (!active || active.veraManifest) return;
   active.formatSelection = formatSelect.value;
   active.format = interpretedFormat(active.path, active.formatSelection, newDocumentFormat());
   active.ed.setFormat(active.format);
@@ -2517,7 +2547,7 @@ async function restorePreviousSession() {
       let content = item.content;
       if (content === null && item.path && TAURI) content = await TAURI.core.invoke("read_file", { path: item.path });
       if (typeof content !== "string") continue;
-      const doc = makeDoc(content, item.path, item.formatSelection || "auto");
+      const doc = makeDoc(content, item.path, item.formatSelection || "auto", { veraManifest: await loadVeraManifest(item.path) });
       doc.dirty = Boolean(item.dirty && item.content !== null);
       if (item.path && TAURI) doc.lastMtime = restoredMtime(item, await TAURI.core.invoke("stat", { path: item.path }));
       if (item.path && TAURI) {

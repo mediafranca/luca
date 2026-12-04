@@ -31,6 +31,7 @@ export function beginBlockEdit(doc, el, point, { dark, onExit }) {
 
   const host = document.createElement("div");
   host.className = `block-edit ${el.tagName.toLowerCase()}`;
+  if (doc.format === "vera") host.className += " vera-block-content";
   (el.closest(".preview-table-wrapper") ?? el).replaceWith(host);
 
   const block = { from, to: from + source.length, host, ed: null, onExit };
@@ -39,8 +40,13 @@ export function beginBlockEdit(doc, el, point, { dark, onExit }) {
     doc: source,
     dark,
     block: true,
-    onChange: (text) => {
-      doc.ed.setRange(text, block.from, block.to);
+    format: doc.format === "vera" ? "vera" : "markdown",
+    onChange: (text, changes) => {
+      if (doc.format === "vera") {
+        const mapped = [];
+        changes.iterChanges((from, to, _fromB, _toB, insert) => mapped.push({ from: block.from + from, to: block.from + to, insert }));
+        doc.ed.getView().dispatch({ changes: mapped });
+      } else doc.ed.setRange(text, block.from, block.to);
       block.to = block.from + text.length;
     },
   });

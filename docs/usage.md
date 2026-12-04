@@ -103,6 +103,33 @@ by the source line of each block.
 
 ## Document format
 
+### VERA drafts
+
+A sibling `manifest.json` with `version: 1` and `target.kind: "page_markdown"`
+activates native VERA editing, regardless of the source file's extension. A
+`.vera` file without that manifest is ordinary Markdown. The status bar shows
+**VERA** and **Draft · accept in VERA**.
+
+The preview presents page and block properties (`key:: value`) and the ordered
+block tree, with VERA-style threading between parents, children and siblings.
+Clicking a block edits its literal source, including its bullet,
+continuation prefixes and properties. Enter and Tab insert literal characters;
+they do not continue or reformat lists. The generic formatting and table tools
+are hidden in this mode because they can rewrite structural Markdown.
+
+Saving writes the working source, preserving unknown syntax, properties,
+indentation and the positional relationship to `stableBlockIds`. The sibling
+manifest is read-only. New blocks can be authored, but only VERA's reconciler
+assigns their identities and accepts them into the graph. **Save As** produces
+a free copy without copying or retargeting the manifest.
+
+Compatibility is tested against VERA
+[`166b150c` (PR #295)](https://github.com/mediafranca/vera/pull/295), including
+its page-editing fixtures and actual acceptance planner. The pinned references
+are listed in [the compatibility fixture](../tests/fixtures/vera/README.md).
+
+### Other documents
+
 The status bar lets you choose **Automatic by extension**, **Markdown**,
 **Wikitext** or **Plain text** for each tab. Automatic reads `.md` and
 `.markdown` as Markdown, `.wiki`, `.wikitext` and `.mw` as Wikitext

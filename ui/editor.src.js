@@ -5,14 +5,17 @@
 // Los colores y tipografías salen de los tokens de Vera (variables CSS en
 // :root), así que el claro/oscuro cambia solo con el sistema.
 import { EditorView, basicSetup, minimalSetup } from "codemirror";
-import { EditorState, Compartment } from "@codemirror/state";
+import { keymap, lineNumbers } from "@codemirror/view";
+import { EditorState, Compartment, Prec } from "@codemirror/state";
 import { markdown, markdownLanguage } from "@codemirror/lang-markdown";
 import { HighlightStyle, syntaxHighlighting } from "@codemirror/language";
-import { gotoLine, openSearchPanel, selectMatches, selectNextOccurrence } from "@codemirror/search";
+import { gotoLine, openSearchPanel, selectMatches, selectNextOccurrence, searchKeymap } from "@codemirror/search";
 import { historyField } from "@codemirror/commands";
 import { tags as t } from "@lezer/highlight";
 import { mediawikiLanguage } from "@bhsd/codemirror-wikitext";
 import mediawikiConfig from "wikiparser-node/config/default.json" with { type: "json" };
+import { veraKeyBindings } from "./vera-editor-keys.js";
+import { applyVeraChanges } from "./vera-document.js";
 
 // Tamaño e interlínea del código salen del token --code-size (Preferencias).
 // La interlínea se deriva del tamaño, no de la métrica de la fuente: cada línea
@@ -79,21 +82,29 @@ const themeFor = (dark, block) =>
   block ? [blockTheme, syntaxHighlighting(blockHighlight)] : [editorTheme(dark), syntaxHighlighting(highlight)];
 
 const languageFor = (format) =>
-  format === "wikitext" ? mediawikiLanguage(mediawikiConfig) : format === "text" ? [] : markdown({ base: markdownLanguage });
+  format === "vera" ? [markdown({ base: markdownLanguage, addKeymap: false }), Prec.highest(keymap.of(veraKeyBindings))]
+    : format === "wikitext" ? mediawikiLanguage(mediawikiConfig) : format === "text" ? [] : markdown({ base: markdownLanguage });
+
+const setupFor = (format, block) => block ? minimalSetup
+  : format === "vera" ? [minimalSetup, lineNumbers(), EditorState.allowMultipleSelections.of(true), keymap.of(searchKeymap)]
+    : basicSetup;
 
 export function createMarkdownEditor({ parent, doc, dark, onChange, onCursor, block = false, format = "markdown", lineSeparator = "\n", stateJson = null }) {
+  let exactSource = format === "vera" ? (stateJson?.veraSource ?? doc) : null;
   const themeComp = new Compartment();
   const languageComp = new Compartment();
+  const setupComp = new Compartment();
   const extensions = [
-    block ? minimalSetup : basicSetup,
-    languageComp.of(languageFor(block ? "markdown" : format)),
-    EditorState.lineSeparator.of(lineSeparator),
+    setupComp.of(setupFor(format, block)),
+    languageComp.of(languageFor(block && format !== "vera" ? "markdown" : format)),
+    format === "vera" ? [] : EditorState.lineSeparator.of(lineSeparator),
     EditorView.lineWrapping,
     themeComp.of(themeFor(dark, block)),
     EditorView.updateListener.of((u) => {
+      if (exactSource !== null && u.docChanged) exactSource = applyVeraChanges(exactSource, u.changes, lineSeparator);
       // Sólo se copia el texto si quien escucha lo pide: en el editor principal
       // sería una copia completa del documento por pulsación.
-      if (u.docChanged) onChange.length ? onChange(u.state.doc.toString()) : onChange();
+      if (u.docChanged) onChange.length ? onChange(u.state.doc.toString(), u.changes) : onChange();
       if (u.selectionSet || u.docChanged) onCursor?.();
     }),
   ];
@@ -113,11 +124,14 @@ export function createMarkdownEditor({ parent, doc, dark, onChange, onCursor, bl
     getDoc: () => view.state.doc.toString(),
     // Texto con el fin de línea original (CRLF/CR/LF): toString() siempre une con
     // "\n"; sliceDoc respeta EditorState.lineSeparator. Úsalo para guardar.
-    getSource: () => view.state.sliceDoc(),
+    getSource: () => exactSource ?? view.state.sliceDoc(),
     setDoc: (text) =>
       view.dispatch({ changes: { from: 0, to: view.state.doc.length, insert: text } }),
     setDark: (d) => view.dispatch({ effects: themeComp.reconfigure(themeFor(d, block)) }),
-    setFormat: (next) => view.dispatch({ effects: languageComp.reconfigure(languageFor(block ? "markdown" : next)) }),
+    setFormat: (next) => view.dispatch({ effects: [
+      languageComp.reconfigure(languageFor(block && next !== "vera" ? "markdown" : next)),
+      setupComp.reconfigure(setupFor(next, block)),
+    ] }),
     destroy: () => view.destroy(),
     remeasure: () => view.requestMeasure(),
     focus: () => view.focus(),
@@ -129,7 +143,7 @@ export function createMarkdownEditor({ parent, doc, dark, onChange, onCursor, bl
     gotoLine: () => { gotoLine(view); view.focus(); },
     selectAllMatches: () => { selectMatches(view); view.focus(); },
     getView: () => view,
-    serialize: () => view.state.toJSON({ history: historyField }),
+    serialize: () => ({ ...view.state.toJSON({ history: historyField }), ...(exactSource === null ? {} : { veraSource: exactSource }) }),
     getScroll: () => ({ top: view.scrollDOM.scrollTop, left: view.scrollDOM.scrollLeft }),
     setScroll: ({ top = 0, left = 0 } = {}) => requestAnimationFrame(() => view.scrollDOM.scrollTo({ top, left })),
     // Línea fraccionaria en el borde superior visible (12.5 = mitad de la 12)

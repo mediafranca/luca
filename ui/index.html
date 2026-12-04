@@ -128,6 +128,7 @@
   #documentFormat { border:0; background:transparent; color:inherit; font:inherit; cursor:pointer; }
   #statusbar .spacer { flex:1; }
   #formatWarning { color:var(--accent); cursor:help; }
+  #veraDraftStatus { color:var(--accent); }
   /* Estado de la vista previa Wikitext: vive al pie, nunca sobre el documento. */
   .status-wiki { font:inherit; color:inherit; background:transparent; border:0; padding:0;
     cursor:pointer; max-width:40ch; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
@@ -180,6 +181,7 @@
     overflow-x:auto; scrollbar-width:none; font-family:var(--font-ui, var(--font-body));
   }
   .editor-toolbar::-webkit-scrollbar { display:none; }
+  .editor-toolbar[hidden] { display:none; }
   .toolbar-group { display:flex; align-items:center; gap:1px; flex-shrink:0; }
   .toolbar-group + .toolbar-group { margin-left:4px; padding-left:4px; border-left:1px solid var(--rule); }
   .toolbar-action {
@@ -245,6 +247,39 @@
   .doc-preview[data-wiki-styles] { padding:0; }
   .wiki-styled { display:block; min-height:100%; }
   .plain-text { margin:0; white-space:pre-wrap; overflow-wrap:anywhere; font-family:var(--font-mono); background:none; }
+  .vera-properties { display:grid; grid-template-columns:fit-content(35%) minmax(0, 1fr); gap:.2em .8em;
+    padding:.5em 0; margin:0 0 .6em; font-size:.85em; }
+  .vera-properties dt { color:var(--text-dim); overflow-wrap:anywhere; }
+  .vera-properties dd { margin:0; white-space:pre-wrap; overflow-wrap:anywhere; }
+  .vera-blocks { --vera-rail:1.4rem; --vera-gap:.5rem; --vera-step:1.5rem;
+    --vera-thread:color-mix(in srgb, var(--text-dim) 18%, transparent); }
+  .vera-blocks, .vera-node > ul { list-style:none; padding:0; margin:0; }
+  .vera-node { position:relative; padding-left:calc(var(--vera-rail) + var(--vera-gap));
+    --vera-lead:1em; --vera-line:var(--line-height); --vera-y:calc(var(--vera-lead) * var(--vera-line) / 2); }
+  .vera-node > ul { margin-left:calc(var(--vera-step) - var(--vera-rail) - var(--vera-gap)); }
+  .vera-bullet { position:absolute; left:calc(var(--vera-rail) / 2 - .16em);
+    top:calc(var(--vera-y) - .16em); width:.32em; height:.32em; border-radius:50%;
+    background:var(--text-dim); pointer-events:none; print-color-adjust:exact; }
+  /* VERA threading: the parent stem meets each elbow; only siblings continue below it. */
+  .vera-node > ul > .vera-node::before, .vera-node > ul > .vera-node:not(:last-child)::after {
+    content:""; position:absolute; left:calc(var(--vera-rail) / 2 - var(--vera-step));
+    top:0; pointer-events:none; color:var(--vera-thread); border-left:1px solid currentColor; }
+  .vera-node > ul > .vera-node::before { width:var(--vera-step); height:var(--vera-y);
+    border-bottom:1px solid currentColor; border-bottom-left-radius:calc(var(--vera-step) * .42); }
+  .vera-node > ul > .vera-node:not(:last-child)::after { bottom:0; }
+  .vera-node:has(> ul) > .vera-block-content::before { content:""; position:absolute;
+    left:calc(-1 * var(--vera-rail) / 2 - var(--vera-gap)); top:var(--vera-y); bottom:0;
+    border-left:1px solid var(--vera-thread); pointer-events:none; }
+  .vera-node:hover::before, .vera-node:hover::after { color:color-mix(in srgb, var(--accent) 46%, transparent); }
+  .vera-node:hover > .vera-block-content::before { border-color:color-mix(in srgb, var(--accent) 46%, transparent); }
+  .vera-node:hover > .vera-bullet, .vera-node:focus-within > .vera-bullet { background:var(--accent); }
+  .vera-node:has(> .vera-block-content > div > :first-child:is(h1,h2,h3,h4,h5,h6)) { --vera-line:1.18; }
+  .vera-node:has(> .vera-block-content > div > :first-child:is(h1)) { --vera-lead:2em; }
+  .vera-node:has(> .vera-block-content > div > :first-child:is(h2)) { --vera-lead:1.5em; }
+  .vera-node:has(> .vera-block-content > div > :first-child:is(h3)) { --vera-lead:1.17em; }
+  .vera-block-content > div > :first-child { margin-top:0; }
+  .vera-block-content > div > :last-child { margin-bottom:.3em; }
+  .vera-block-content { position:relative; padding-bottom:.6em; }
   .doc-preview blockquote { border-left:3px solid var(--rule); padding-left:1em; color:var(--text-dim); }
   .doc-preview table { border-collapse:collapse; margin:0 auto; max-width:100%; font-size:.8em; }
   .doc-preview .preview-table-wrapper { overflow-x:auto; }
@@ -580,7 +615,9 @@
       <option value="markdown" data-i18n="status.format.markdown">Markdown</option>
       <option value="wikitext" data-i18n="status.format.wikitext">Wikitext</option>
       <option value="text" data-i18n="status.format.text">Texto plano</option>
+      <option value="vera" hidden data-i18n="status.format.vera">VERA</option>
     </select>
+    <span id="veraDraftStatus" hidden data-i18n="vera.draft" data-i18n-title="vera.draft.detail">Borrador · aceptar en VERA</span>
   </footer>
   <div id="commandPalette" class="utility-dialog" hidden role="dialog" aria-modal="true" aria-labelledby="commandTitle">
     <div class="utility-panel">

@@ -88,6 +88,9 @@ const es = {
   "status.format.markdown": "Markdown",
   "status.format.wikitext": "Wikitext",
   "status.format.text": "Texto plano",
+  "status.format.vera": "VERA",
+  "vera.draft": "Borrador · aceptar en VERA",
+  "vera.draft.detail": "Guardar conserva el borrador local. Sólo VERA puede aceptar cambios en el grafo.",
   "status.format.warning": "La extensión no coincide con el formato",
   "status.format.warning.detail":
     "El formato elegido no coincide con la extensión; se guardará sin convertir.",
@@ -468,6 +471,9 @@ const en = {
   "status.format.markdown": "Markdown",
   "status.format.wikitext": "Wikitext",
   "status.format.text": "Plain text",
+  "status.format.vera": "VERA",
+  "vera.draft": "Draft · accept in VERA",
+  "vera.draft.detail": "Saving preserves the local draft. Only VERA can accept changes into the graph.",
   "status.format.warning": "The extension does not match the format",
   "status.format.warning.detail":
     "The chosen format does not match the extension; it will be saved without converting.",

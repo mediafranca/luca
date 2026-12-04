@@ -21,6 +21,7 @@ test("la transferencia conserva todo el estado editorial observable", () => {
     editorState,
     scroll: { top: 90, left: 2 },
     mode: "rendered",
+    veraManifest: null,
   });
 });
 

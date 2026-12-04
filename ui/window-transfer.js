@@ -8,6 +8,7 @@ export function transferableTab(doc, mode) {
     editorState: doc.ed.serialize(),
     scroll: doc.ed.getScroll(),
     mode,
+    veraManifest: doc.veraManifest ?? null,
   };
 }
 

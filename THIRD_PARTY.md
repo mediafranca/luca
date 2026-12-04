@@ -4,6 +4,14 @@ Luca is distributed under the EUPL 1.2. It also incorporates third-party
 dependencies with their own licences. The full notices shipped with each
 package are kept in the distributions built from `node_modules` and Cargo.
 
+## VERA compatibility tests
+
+`tests/fixtures/vera/external-editing-166b150c.ts` is an unmodified test-only
+snapshot from [VERA](https://github.com/mediafranca/vera), licensed under
+AGPL-3.0. Its licence is included alongside the fixture. This acceptance planner
+is not included in Luca's application bundle; it verifies round-trip
+compatibility with VERA PR #295. Luca's runtime only edits the local draft.
+
 ## Wikitext highlighting
 
 `@bhsd/codemirror-wikitext` adapts the Wikitext mode of MediaWiki's CodeMirror

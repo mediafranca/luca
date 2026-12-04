@@ -28,7 +28,7 @@ export function localFileLink(href, documentPath) {
     if (url.protocol !== "file:" || (url.hostname && url.hostname !== "localhost")) return null;
     let path = decodeURIComponent(url.pathname);
     if (/^\/[a-z]:\//i.test(path)) path = path.slice(1);
-    if (!/\.(md|markdown|wiki|wikitext|mw|txt)$/i.test(path)) return null;
+    if (!/\.(md|markdown|wiki|wikitext|mw|txt|vera)$/i.test(path)) return null;
     return { path, fragment: decodeURIComponent(url.hash.slice(1)) };
   } catch {
     return null;
