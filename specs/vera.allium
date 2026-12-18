@@ -79,7 +79,10 @@ surface LanzamientoVera {
         -- desde la vista previa. Leer, mostrar y guardar no regeneran Markdown:
         -- conservan cantidad, orden, profundidad, propiedades, tabuladores,
         -- continuaciones, sintaxis desconocida y la correspondencia posicional
-        -- con stableBlockIds. Enter y Tab no reformatean automáticamente listas.
+        -- con stableBlockIds. Enter continúa el bloque en curso con su sangría
+        -- más dos espacios, que es lo que VERA exige a una continuación; no
+        -- crea bullets. Tab es literal. La barra de estado avisa cuando alguna
+        -- línea queda fuera de un bloque, porque VERA rechazaría el borrador.
 
     @guarantee CrearBloquesNoAsignaIdentidades
         -- El Autor puede escribir bloques nuevos. Luca guarda esas líneas sin

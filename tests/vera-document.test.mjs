@@ -131,13 +131,57 @@ test("guardar no oculta divergencias de propiedades, borrado o jerarquía ante V
   }
 });
 
-test("Enter y Tab son literales: no recrean listas ni normalizan indentación o propiedades", () => {
-  for (const [key, inserted] of [["Enter", "\n"], ["Tab", "\t"]]) {
-    let state = EditorState.create({ doc: base, selection: { anchor: base.indexOf("Hijo") + 4 } });
-    const at = state.selection.main.head;
-    const view = { get state() { return state; }, dispatch(transaction) { state = transaction.state ?? state.update(transaction).state; } };
-    assert.equal(veraKeyBindings.find((binding) => binding.key === key).run(view), true);
-    assert.equal(state.sliceDoc(), base.slice(0, at) + inserted + base.slice(at));
+const press = (source, at, key, typed = "", eol) => {
+  let state = EditorState.create({ doc: source, selection: { anchor: at }, extensions: eol ? [EditorState.lineSeparator.of(eol)] : [] });
+  const view = { get state() { return state; }, dispatch(transaction) { state = transaction.state ?? state.update(transaction).state; } };
+  assert.equal(veraKeyBindings.find((binding) => binding.key === key).run(view), true);
+  state = state.update({ changes: { from: state.selection.main.head, insert: typed } }).state;
+  return state.sliceDoc();
+};
+const plan = (external) => planExternalPageEdits(base, external, blocks, "page:prueba", () => "block:nuevo");
+
+test("Enter continúa el bloque con su sangría y VERA acepta lo escrito; Tab sigue literal", () => {
+  const hijo = base.indexOf("Hijo") + 4, otro = base.indexOf("Otro") + 4;
+  assert.equal(press(base, hijo, "Tab"), `${base.slice(0, hijo)}\t${base.slice(hijo)}`);
+  for (const key of ["Enter", "Shift-Enter"]) {
+    const nested = press(base, hijo, key, "más");
+    assert.equal(nested, `${base.slice(0, hijo)}\n\t  más${base.slice(hijo)}`);
+    assert.deepEqual(plan(nested), { kind: "ready", edits: [{ kind: "edit_block", block: "block:hijo", content: "Hijo\nmás\ncon segunda línea" }] });
+  }
+  assert.deepEqual(plan(press(base, otro, "Enter", "más")),
+    { kind: "ready", edits: [{ kind: "edit_block", block: "block:otro", content: "Otro\nmás" }] });
+  // Dos Enter seguidos dejan una línea vacía dentro del bloque, no un párrafo suelto.
+  assert.equal(plan(press(press(base, otro, "Enter"), otro + 3, "Enter", "más")).kind, "ready");
+  // Antes del primer bloque y delante de un bullet no hay bloque que continuar.
+  assert.equal(press(base, 4, "Enter"), `${base.slice(0, 4)}\n${base.slice(4)}`);
+  const bullet = base.indexOf("- Otro");
+  assert.equal(press(base, bullet, "Enter"), `${base.slice(0, bullet)}\n${base.slice(bullet)}`);
+  assert.equal(plan(press(base, bullet, "Enter")).kind, "ready");
+  // El salto respeta el fin de línea del documento.
+  const crlf = base.replace(/\n/g, "\r\n");
+  assert.equal(press(crlf, otro, "Enter", "más", "\r\n"), press(base, otro, "Enter", "más").replace(/\n/g, "\r\n"));
+});
+
+test("el aviso de borrador coincide con lo que VERA no puede relacionar", () => {
+  const body = base.trimEnd();
+  for (const [tail, line] of [
+    ["\nmás texto", 8], ["\n\nUn párrafo nuevo", 9], ["\n\n## Sección", 9],
+    ["\n* Nuevo", 8], ["\n1. Nuevo", 8], ["\n \n- Nuevo", 8],
+  ]) {
+    assert.deepEqual(parseVeraPage(body + tail).issues, [line], tail);
+    assert.equal(plan(body + tail).kind, "divergent", tail);
+  }
+  // VERA recorta los espacios finales: una línea en blanco al cierre no cuenta.
+  assert.deepEqual(parseVeraPage(`${body}\n \n`).issues, []);
+  assert.equal(plan(`${body}\n \n`).kind, "ready");
+  // Mezclar sangrías rompe la profundidad de los bloques que ya existían.
+  const mixed = `${body}\n  - Nieto\n`;
+  assert.ok(parseVeraPage(mixed).issues.length > 0);
+  assert.equal(plan(mixed).kind, "divergent");
+  assert.ok(parseVeraPage("- Raíz\n\t\t- Salto\n\t- Hijo\n").issues.includes(2));
+  for (const accepted of [base, `${body}\n- Nuevo\n`, `${body}\n\t- Nieto\n`, `${body}\n  más texto\n\n\n`, `${body}\n\n  tras línea vacía\n`]) {
+    assert.deepEqual(parseVeraPage(accepted).issues, [], accepted);
+    assert.equal(plan(accepted).kind, "ready", accepted);
   }
 });
 

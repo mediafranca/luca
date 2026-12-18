@@ -119,8 +119,11 @@ activates native VERA editing, regardless of the source file's extension. A
 The preview presents page and block properties (`key:: value`) and the ordered
 block tree, with VERA-style threading between parents, children and siblings.
 Clicking a block edits its literal source, including its bullet,
-continuation prefixes and properties. Enter and Tab insert literal characters;
-they do not continue or reformat lists. The generic formatting and table tools
+continuation prefixes and properties. Enter continues the current block with
+the indent VERA requires (the block's indent plus two spaces); it never creates
+a bullet, so a new block is typed as `- ` at its level. Tab inserts a literal
+tab. The status bar warns when a line falls outside every block, because VERA
+would reject the whole draft. The generic formatting and table tools
 are hidden in this mode because they can rewrite structural Markdown.
 
 Saving writes the working source, preserving unknown syntax, properties,

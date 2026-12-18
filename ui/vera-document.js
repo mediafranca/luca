@@ -49,23 +49,33 @@ export function parseVeraPage(source) {
   });
   const unit = indents.reduce(gcd, 0) || 4;
   const blocks = [], preamble = [];
+  // Lines VERA's planner cannot place in its block tree; one is enough for it
+  // to reject the whole draft. Mirrors projectedBlocks/projectedParents there.
+  let issues = [], open = 0;
   let current = null;
   for (const line of lines) {
     const head = /^([ \t]*)- (.*)$/.exec(line.text);
     if (head) {
+      const depth = head[1].replace(/\t/g, "    ").length / unit;
+      if (!Number.isInteger(depth) || depth > open) issues.push(line.line);
+      open = Math.floor(depth) + 1;
       current = {
-        index: blocks.length, depth: head[1].replace(/\t/g, "    ").length / unit,
+        index: blocks.length, depth,
         indent: head[1], from: line.from, to: line.to, line: line.line,
         lines: [{ ...line, content: head[2] }],
       };
       blocks.push(current);
     } else if (current) {
       const prefix = `${current.indent}  `;
+      if (line.text !== "" && !line.text.startsWith(prefix)) issues.push(line.line);
       current.lines.push({ ...line, content: line.text.startsWith(prefix) ? line.text.slice(prefix.length) : line.text });
       current.to = line.to;
     } else preamble.push(line);
   }
-  return { source, lines, preamble, blocks };
+  // VERA trims trailing whitespace before parsing.
+  const last = lines.reduce((found, { text, line }) => /\S/.test(text) ? line : found, 0);
+  issues = issues.filter((number) => number <= last);
+  return { source, lines, preamble, blocks, issues };
 }
 
 // A region retains its source range including bullets, continuation prefixes and

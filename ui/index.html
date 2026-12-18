@@ -129,6 +129,7 @@
   #statusbar .spacer { flex:1; }
   #formatWarning { color:var(--accent); cursor:help; }
   #veraDraftStatus { color:var(--accent); }
+  #veraIssueStatus { color:var(--accent); font-weight:600; cursor:help; }
   /* Estado de la vista previa Wikitext: vive al pie, nunca sobre el documento. */
   .status-wiki { font:inherit; color:inherit; background:transparent; border:0; padding:0;
     cursor:pointer; max-width:40ch; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
@@ -618,6 +619,7 @@
       <option value="vera" hidden data-i18n="status.format.vera">VERA</option>
     </select>
     <span id="veraDraftStatus" hidden data-i18n="vera.draft" data-i18n-title="vera.draft.detail">Borrador · aceptar en VERA</span>
+    <span id="veraIssueStatus" role="status" hidden></span>
   </footer>
   <div id="commandPalette" class="utility-dialog" hidden role="dialog" aria-modal="true" aria-labelledby="commandTitle">
     <div class="utility-panel">

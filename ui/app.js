@@ -565,6 +565,7 @@ async function renderDoc(doc, force = false) {
   const docDir = getDocDir(doc);
   if (doc.veraManifest) {
     const page = parseVeraPage(source);
+    updateVeraIssues(doc, page);
     const host = veraPreview(page, (text) => DOMPurify.sanitize(marked.parse(text), PREVIEW_SANITIZE_OPTIONS));
     if (!(await prepareBlock(doc, host, docDir, renderVersion))) return;
     // The generic table editor rewrites Markdown; VERA edits its literal source.
@@ -1180,6 +1181,16 @@ if (outlineBtn) outlineBtn.innerHTML = icon("list");
 outlineBtn?.addEventListener("click", toggleOutline);
 try { setOutline(localStorage.getItem(OUTLINE_KEY) === "on"); } catch { setOutline(false); }
 
+// VERA accepts a draft only when every line belongs to a block.
+function updateVeraIssues(doc, page) {
+  const el = document.getElementById("veraIssueStatus");
+  if (!el || doc !== active) return;
+  const issues = doc.veraManifest ? (page ?? parseVeraPage(doc.ed.getDoc())).issues : [];
+  el.hidden = !issues.length;
+  el.textContent = issues.length ? t("vera.issue", { line: issues[0] }) : "";
+  el.title = issues.length ? t("vera.issue.detail", { count: issues.length }) : "";
+}
+
 function updateFormatControls(doc) {
   if (!doc || !formatSelect) return;
   formatSelect.querySelector('[value="vera"]').hidden = !doc.veraManifest;
@@ -1191,6 +1202,7 @@ function updateFormatControls(doc) {
   // El texto plano no tiene marcado que insertar.
   if (editorToolbar) { editorToolbar.hidden = doc.format === "text" || Boolean(doc.veraManifest); editorToolbar.refresh?.(doc.format); }
   document.getElementById("veraDraftStatus").hidden = !doc.veraManifest;
+  updateVeraIssues(doc);
   document.body.dataset.format = doc.format;
   updateWikiStatus(doc);
   updateOutline(doc);

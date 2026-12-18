@@ -91,6 +91,8 @@ const es = {
   "status.format.vera": "VERA",
   "vera.draft": "Borrador · aceptar en VERA",
   "vera.draft.detail": "Guardar conserva el borrador local. Sólo VERA puede aceptar cambios en el grafo.",
+  "vera.issue": "Línea {line}: VERA no podrá aceptar este borrador",
+  "vera.issue.detail": "Líneas fuera de un bloque: {count}. En VERA cada línea empieza un bloque con «- » o continúa el anterior con su sangría más dos espacios.",
   "status.format.warning": "La extensión no coincide con el formato",
   "status.format.warning.detail":
     "El formato elegido no coincide con la extensión; se guardará sin convertir.",
@@ -474,6 +476,8 @@ const en = {
   "status.format.vera": "VERA",
   "vera.draft": "Draft · accept in VERA",
   "vera.draft.detail": "Saving preserves the local draft. Only VERA can accept changes into the graph.",
+  "vera.issue": "Line {line}: VERA will not accept this draft",
+  "vera.issue.detail": "Lines outside a block: {count}. In VERA every line starts a block with “- ” or continues the previous one with its indent plus two spaces.",
   "status.format.warning": "The extension does not match the format",
   "status.format.warning.detail":
     "The chosen format does not match the extension; it will be saved without converting.",
